@@ -198,7 +198,7 @@ export const sections: Section[] = [
     description: "Optimize system performance and power settings",
     settings: [
       { id: "Perf_1", name: "Disable visual effects", safety: "Moderate", desc: "Turns off animations, shadows, and transparency for snappier UI." },
-      { id: "Perf_2", name: "Set High Performance power plan", safety: "Safe", desc: "Switches to the High Performance power plan for maximum speed." },
+      { id: "Perf_2", name: "Set High Performance power plan", safety: "Safe", desc: "Switches to the High Performance power plan for maximum speed.", exclusiveGroup: "powerPlan" },
       { id: "Perf_3", name: "Disable power throttling", safety: "Moderate", desc: "Prevents Windows from throttling background apps. Increases power usage." },
       { id: "Perf_4", name: "Disable HPET timer", safety: "Risky", desc: "Disables High Precision Event Timer. May improve gaming latency but can cause instability." },
       { id: "Perf_5", name: "Optimize SSD", safety: "Safe", desc: "Ensures TRIM is enabled and defrag is disabled for SSDs." },
@@ -388,7 +388,7 @@ export const sections: Section[] = [
       { id: "Gam_5", name: "Disable OpenXR runtime", safety: "Moderate", desc: "Disables the Windows Mixed Reality OpenXR runtime." },
       { id: "Gam_6", name: "Optimize GPU scheduling", safety: "Moderate", desc: "Enables hardware-accelerated GPU scheduling. Requires compatible GPU." },
       { id: "Gam_7", name: "Disable Game Input", safety: "Moderate", desc: "Disables Game Input Monitoring Service. May affect some game controllers." },
-      { id: "Gam_8", name: "Set power plan for gaming", safety: "Safe", desc: "Configures power settings optimized for gaming performance." },
+      { id: "Gam_8", name: "Set power plan for gaming", safety: "Safe", desc: "Configures power settings optimized for gaming performance.", exclusiveGroup: "powerPlan" },
       { id: "Gam_9", name: "Disable fullscreen optimizations", safety: "Moderate", desc: "Disables fullscreen optimizations for exclusive fullscreen mode in games." },
     ],
   },
@@ -433,9 +433,9 @@ export const sections: Section[] = [
     description: "Force-install privacy and ad-blocking extensions on all browsers",
     settings: [
       // --- Ad Blocking ---
-      { id: "BE_1", name: "uBlock Origin", safety: "Safe", desc: "Wide-spectrum content blocker. Blocks ads, trackers, and malware domains. Lightweight and efficient." },
-      { id: "BE_2", name: "AdGuard AdBlocker", safety: "Safe", desc: "Advanced ad blocker with custom filter support. Blocks video ads, social widgets, and annoyances." },
-      { id: "BE_3", name: "AdBlock Plus", safety: "Safe", desc: "Popular ad blocker with acceptable ads policy. Good for users who want some ads whitelisted." },
+      { id: "BE_1", name: "uBlock Origin", safety: "Safe", desc: "Wide-spectrum content blocker. Blocks ads, trackers, and malware domains. Lightweight and efficient.", exclusiveGroup: "adBlocker" },
+      { id: "BE_2", name: "AdGuard AdBlocker", safety: "Safe", desc: "Advanced ad blocker with custom filter support. Blocks video ads, social widgets, and annoyances.", exclusiveGroup: "adBlocker" },
+      { id: "BE_3", name: "AdBlock Plus", safety: "Safe", desc: "Popular ad blocker with acceptable ads policy. Good for users who want some ads whitelisted.", exclusiveGroup: "adBlocker" },
       // --- YouTube Ad Blocking ---
       { id: "BE_4", name: "SponsorBlock for YouTube", safety: "Safe", desc: "Skips YouTube video sponsors, intros, outros, and non-music segments. Community-driven." },
       { id: "BE_5", name: "YouTube NonStop", safety: "Safe", desc: "Bypasses YouTube 'Video paused. Are you still watching?' checks. Prevents playback interruptions." },

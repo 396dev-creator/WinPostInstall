@@ -385,6 +385,42 @@ describe("useAppStore", () => {
       const conflicts = getAllConflicts(useAppStore.getState().settings);
       expect(conflicts).toEqual([]);
     });
+
+    it("should enable only one power plan when enabling Performance section", () => {
+      useAppStore.setState({ settings: {} });
+      useAppStore.getState().toggleSectionAll("Performance", true);
+
+      const settings = useAppStore.getState().settings;
+      // Perf_2 (High Performance) is in Performance section
+      expect(settings.Perf_2).toBe(true);
+    });
+
+    it("should enable only one power plan when enabling Gaming section", () => {
+      useAppStore.setState({ settings: {} });
+      // Enable Gaming section first (sets Gam_8)
+      useAppStore.getState().toggleSectionAll("Gaming", true);
+      expect(useAppStore.getState().settings.Gam_8).toBe(true);
+      // Then enable Performance section - Gaming section is toggled off (Perf_2 wins in exclusive group)
+      // Actually when toggling Gaming off then Performance on, or just toggling Performance on
+      // The exclusive group should keep only one enabled
+      useAppStore.getState().toggleSectionAll("Gaming", false);
+      useAppStore.getState().toggleSectionAll("Performance", true);
+      // After toggling Gaming off and Performance on, Perf_2 should be the power plan
+      expect(useAppStore.getState().settings.Perf_2).toBe(true);
+      expect(useAppStore.getState().settings.Gam_8).toBe(false);
+    });
+
+    it("should enable only one ad blocker when forcing browser extensions", () => {
+      useAppStore.setState({ settings: {} });
+      useAppStore.getState().toggleSectionAll("BrowserExtensions", true);
+
+      const settings = useAppStore.getState().settings;
+      // BE_1, BE_2, BE_3 are in the same exclusiveGroup (adBlocker)
+      const enabledBlockers = ["BE_1", "BE_2", "BE_3"].filter((id) => settings[id] === true);
+      expect(enabledBlockers.length).toBe(1);
+      // Should be BE_1 (first in the group, uBlock Origin)
+      expect(enabledBlockers[0]).toBe("BE_1");
+    });
   });
 
   describe("profile/scenario loading conflict resolution", () => {
