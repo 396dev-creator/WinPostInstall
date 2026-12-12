@@ -481,8 +481,8 @@ describe("useAppStore", () => {
           ...useAppStore.getState().settings,
           Priv_7: true,   // Risky - conflicts with Sec_8
           Sec_8: true,    // Conflicts with Priv_7
-          Deb_6: true,    // Conflicts with OD_1
-          OD_1: true,     // Conflicts with Deb_6
+          Svc_1: true,    // Conflicts with Svc_2
+          Svc_2: true,    // Conflicts with Svc_1
         },
       });
 
@@ -491,6 +491,34 @@ describe("useAppStore", () => {
       // All conflicts should be resolved
       expect(result.remainingConflicts).toBe(0);
       expect(result.resolvedCount).toBeGreaterThan(0);
+    });
+
+    it("should NOT report conflicts for Deb_6/Deb_7 vs OneDrive or Office activation", () => {
+      // Deb_6 (Remove Maps) and Deb_7 (Remove People) are unrelated to
+      // OneDrive settings (OD_1/OD_2) and Office activation (Off_Act/Act_Off)
+      useAppStore.setState({
+        settings: {
+          ...useAppStore.getState().settings,
+          Deb_6: true,
+          Deb_7: true,
+          OD_1: true,
+          OD_2: true,
+          Off_Act: true,
+          Act_Off: true,
+        },
+      });
+
+      const result = useAppStore.getState().resolveConflicts();
+
+      expect(result.remainingConflicts).toBe(0);
+      expect(result.resolvedCount).toBe(0);
+      // All settings should remain enabled
+      expect(useAppStore.getState().settings.Deb_6).toBe(true);
+      expect(useAppStore.getState().settings.Deb_7).toBe(true);
+      expect(useAppStore.getState().settings.OD_1).toBe(true);
+      expect(useAppStore.getState().settings.OD_2).toBe(true);
+      expect(useAppStore.getState().settings.Off_Act).toBe(true);
+      expect(useAppStore.getState().settings.Act_Off).toBe(true);
     });
 
     it("should persist resolved settings to storage", () => {

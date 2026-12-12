@@ -573,8 +573,8 @@ export const settingDependencies: Record<string, SettingDependency> = {
   Priv_4: { conflicts: ["Gaming_3"], conflictMessage: "Disabling Location Tracking may break Game DVR location features." },
 
   // Debloat
-  Deb_6: { conflicts: ["OD_1"], conflictMessage: "Removing OneDrive app conflicts with OneDrive settings. Disable OneDrive instead of removing it." },
-  Deb_7: { conflicts: ["Off_Act"], conflictMessage: "Removing Microsoft Office apps will conflict with Office activation." },
+  // Deb_6 (Remove Maps app) and Deb_7 (Remove People app) have no conflicts with
+  // OneDrive or Office activation — the previous entries were data errors.
 
   // Explorer/UI
   Exp_5: { requires: ["Exp_1"], conflictMessage: "Classic context menu requires Show file extensions to be enabled." },
@@ -597,8 +597,8 @@ export const settingDependencies: Record<string, SettingDependency> = {
   Gaming_3: { conflicts: ["Priv_4"], conflictMessage: "Game DVR features conflict with disabling Location Tracking." },
 
   // OneDrive
-  OD_1: { conflicts: ["Deb_6"], conflictMessage: "Disabling OneDrive conflicts with removing OneDrive app. Choose one approach." },
-  OD_2: { conflicts: ["Deb_6"], conflictMessage: "Preventing OneDrive auto-start conflicts with removing OneDrive. Choose one approach." },
+  OD_1: { conflicts: [], conflictMessage: "" },
+  OD_2: { conflicts: [], conflictMessage: "" },
 
   // Office version — mutually exclusive (can only install one)
   Off_V365: { conflicts: ["Off_V2024", "Off_V2019", "Off_V2021"], conflictMessage: "You can only install one Office version. Disable other versions first." },
@@ -608,9 +608,9 @@ export const settingDependencies: Record<string, SettingDependency> = {
   // Office architecture — mutually exclusive
   Off_Arch64: { conflicts: ["Off_Arch32"], conflictMessage: "You can only select one architecture. 64-bit is recommended for most systems." },
   Off_Arch32: { conflicts: ["Off_Arch64"], conflictMessage: "You can only select one architecture. 32-bit is only for legacy COM add-ins." },
-  // Office activation conflict with debloat
-  Off_Act: { conflicts: ["Deb_7"], conflictMessage: "Office activation conflicts with removing Microsoft Office apps." },
-  Act_Off: { conflicts: ["Deb_7"], conflictMessage: "Office activation conflicts with removing Microsoft Office apps." },
+  // Office activation — no conflicts with debloat (Deb_7 Remove People app is unrelated)
+  Off_Act: { conflicts: [], conflictMessage: "" },
+  Act_Off: { conflicts: [], conflictMessage: "" },
 
   // Edge
   Edge_5: { conflicts: ["Edge_1"], conflictMessage: "Enabling Edge Superfetch conflicts with disabling Edge background processes." },
