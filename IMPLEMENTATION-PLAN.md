@@ -19,6 +19,7 @@
 8. [Key UI Screens](#8-key-ui-screens)
 9. [State Management](#9-state-management)
 10. [Implementation Phases](#10-implementation-phases)
+11. [Test Coverage](#test-coverage)
 
 ---
 
@@ -669,24 +670,32 @@ winpostinstall-gui/
 │   │   └── utils.ts                  # General utilities (cn, formatDate, etc.)
 │   │
 │   ├── stores/
-│   │   ├── settings-store.ts         # Zustand: all setting toggles + section state
-│   │   ├── profile-store.ts          # Zustand: active profile, saved profiles
-│   │   ├── execution-store.ts        # Zustand: execution state, logs, progress
-│   │   ├── filter-store.ts           # Zustand: search, safety filter, category filter
-│   │   └── app-store.ts              # Zustand: theme, preferences, system info
+│   │   └── useAppStore.ts             # Single Zustand store: all state + actions (26 actions)
 │   │
 │   ├── hooks/
-│   │   ├── use-setting.ts            # Get/set individual setting state
-│   │   ├── use-section.ts            # Get section with computed stats
-│   │   ├── use-profile.ts            # Load/apply profile
-│   │   ├── use-execute.ts            # Execute + stream output
-│   │   ├── use-preflight.ts          # Run pre-flight checks
-│   │   └── use-search.ts            # Global search hook
+│   │   └── use-toast.ts               # Toast notifications (shadcn/ui sonner)
 │   │
-│   └── types/
-│       ├── index.ts                  # All TypeScript interfaces (from Data Model)
-│       ├── sections.ts               # Section-specific types
-│       └── api.ts                    # API request/response types
+│   └── types/                         # Types inferred from store (no separate types/ folder)
+│
+├── src/components/winpost/           # App-specific components (15 files)
+│   ├── AppHeader.tsx                 # Main header: profile, actions, theme, language
+│   ├── DashboardTab.tsx              # Dashboard with section grid
+│   ├── ISOBuilderTab.tsx             # ISO builder
+│   ├── PreviewTab.tsx                # Change preview with conflict resolution
+│   ├── ProfileComparison.tsx         # Profile comparison view
+│   ├── ProfilesTab.tsx               # Profile manager
+│   ├── Providers.tsx                 # Context providers
+│   ├── QuickSelectBar.tsx            # Quick select buttons (All Safe, Safe+Mod, All, None)
+│   ├── RegistryScanTab.tsx           # Registry scan
+│   ├── SafetyBadge.tsx               # Safety level badge
+│   ├── ScenarioPicker.tsx            # Client scenario picker
+│   ├── SectionDetailPanel.tsx        # Section detail with setting toggles
+│   ├── SoftwareInstallTab.tsx        # Software install (Winget)
+│   ├── ThemeProvider.tsx             # Theme context (light/dark)
+│   └── UndoCenterTab.tsx             # Undo center
+│
+├── vitest.config.ts                  # Vitest test configuration (jsdom)
+├── vitest.setup.ts                   # Vitest setup (jest-dom, localStorage mock)
 │
 ├── scripts/
 │   ├── parse-ps1-catalog.ts          # Build-time: extract settings from PS1 → JSON
@@ -1130,79 +1139,135 @@ This runs at build time and generates `src/data/settings-catalog.ts`, which the 
 
 ## 9. State Management
 
-### Zustand Stores
+### Zustand Store (Single Store)
 
-#### Settings Store (Core State)
-
-```typescript
-// stores/settings-store.ts
-interface SettingsStore {
-  // All settings (loaded from catalog at startup)
-  settings: Map<string, Setting>;
-  
-  // Section-level toggle state
-  sections: Map<string, { enabled: boolean }>;
-  
-  // Risky settings gate
-  allowRisky: boolean;
-  
-  // Actions
-  toggleSetting: (id: string) => void;
-  toggleSection: (id: string) => void;
-  enableAllSafe: () => void;
-  enableAllSafeModerate: () => void;
-  enableAllIncludingRisky: () => void;
-  resetToDefaults: () => void;
-  applyProfile: (profile: Profile) => void;
-  
-  // Computed (via selectors)
-  getSettingsBySection: (sectionId: string) => Setting[];
-  getEnabledSettingsCount: () => number;
-  getSafetySummary: (sectionId: string) => { safe: number; moderate: number; risky: number };
-}
-```
-
-#### Profile Store
+The actual implementation uses a **single** Zustand store (`useAppStore.ts`) containing all application state and actions, rather than the multi-store architecture described in earlier drafts.
 
 ```typescript
-// stores/profile-store.ts
-interface ProfileStore {
+// store/useAppStore.ts
+interface AppState {
+  // Core state
+  hydrated: boolean;
+  settings: Record<string, boolean>;
+  selectedSoftware: string[];
   profiles: Profile[];
   activeProfileId: string | null;
-  
-  // Actions
+  activeScenarioId: string | null;
+  searchQuery: string;
+  undoLog: UndoEntry[];
+  activeSectionId: string | null;
+  scenarioPickerOpen: boolean;
+  isApplying: boolean;
+  applyResult: ApplyResult | null;
+  applyResultDialogOpen: boolean;
+  executionProgress: number;
+  executionLogs: ExecutionLog[];
+  executionSections: ExecutionSection[];
+
+  // Toggle actions
+  toggleSetting: (settingId: string) => void;
+  toggleSectionAll: (sectionId: string, enabled: boolean) => void;
+  toggleBySafety: (safetyLevels: SafetyLevel[], enabled: boolean) => void;
+  toggleSectionBySafety: (sectionId: string, safetyLevels: SafetyLevel[], enabled: boolean) => void;
+  toggleAllSettings: (enabled: boolean) => void;
+  toggleSoftware: (softwareId: string) => void;
+
+  // Conflict resolution
+  resolveConflicts: () => ConflictResolutionResult;
+  resolveSettingsConflicts: (settings: Record<string, boolean>) => Record<string, boolean>;
+
+  // Profile actions
+  loadProfile: (profileId: string) => void;
   saveProfile: (name: string, description: string) => void;
-  loadProfile: (id: string) => void;
-  duplicateProfile: (id: string) => void;
-  deleteProfile: (id: string) => void;
-  exportProfile: (id: string) => string; // JSON string
-  importProfile: (json: string) => void;
+  deleteProfile: (profileId: string) => void;
+  exportProfile: (profileId: string) => string;
+  importProfile: (json: string) => boolean;
+  updateProfile: (profileId: string) => void;
+  applyScenario: (scenarioId: string) => void;
+  setScenarioPickerOpen: (open: boolean) => void;
+
+  // Undo actions
+  undoChange: (undoId: string) => void;
+  undoAll: () => void;
+  undoBySafety: (safetyLevels: SafetyLevel[]) => void;
+
+  // Execution actions
+  startExecution: () => void;
+  pauseExecution: () => void;
+  cancelExecution: () => void;
+  restartExecution: () => void;
+  setExecutionProgress: (progress: number) => void;
+  setExecutionLogs: (logs: ExecutionLog[]) => void;
+  setExecutionSections: (sections: ExecutionSection[]) => void;
+  setApplyResult: (result: ApplyResult | null) => void;
+  clearApplyResult: () => void;
+  setApplyResultDialogOpen: (open: boolean) => void;
+
+  // Getters
+  getActiveProfileId: () => string | null;
+  getDefaultConfig: () => object;
+  getEnabledCount: (sectionId: string) => number;
+  getTotalCount: (sectionId: string) => number;
+  getGlobalSafetyCounts: () => SafetyCounts;
+  getGlobalEnabledSafetyCounts: () => SafetyCounts;
+
+  // UI actions
+  setSearchQuery: (query: string) => void;
+  setActiveSectionId: (sectionId: string | null) => void;
+  hydrate: () => void;
 }
 ```
 
-#### Execution Store
+### Conflict Resolution System
+
+The store includes a sophisticated conflict resolution system:
+
+#### Data Model
 
 ```typescript
-// stores/execution-store.ts
-interface ExecutionStore {
-  state: ExecutionState;
-  
-  // Actions
-  startExecution: (config: WinPostInstallConfig) => Promise<void>;
-  pauseExecution: () => void;
-  cancelExecution: () => void;
-  appendLog: (entry: LogEntry) => void;
-  updateProgress: (update: Partial<ExecutionState['progress']>) => void;
-  completeSection: (sectionId: string, stats: SectionStats) => void;
+interface SettingDependency {
+  conflicts?: string[];        // Setting IDs that conflict with this one
+  requires?: string[];          // Setting IDs that must be enabled
+  conflictMessage: string;
 }
+```
+
+#### Conflict Types
+
+1. **Mutual Exclusivity (exclusiveGroup)** — Only one setting per group can be enabled (e.g., Office versions, power plans, ad blockers, DNS configs)
+2. **Conflicts** — Two settings cannot be enabled simultaneously (e.g., disabling Error Reporting vs Security Audit Logging)
+3. **Requires** — One setting requires another to be enabled (e.g., Classic context menu requires Show file extensions)
+
+#### Resolution Algorithm
+
+```
+resolveSettingsConflicts(settings):
+  1. For each exclusiveGroup: if >1 enabled, keep first (recommended), disable rest
+  2. For each conflict pair: if both enabled, disable the target
+  3. For each unmet_require: enable the required dependency
+  4. Re-check for cascading conflicts (up to 50 iterations)
+  5. Return resolved settings
+```
+
+#### Conflict Resolution Flow
+
+```
+User toggles setting ON
+  → applySettingsFiltered()
+    → resolveSettingsConflicts()
+      → Exclusive groups: keep only one enabled
+      → Conflicts: disable conflicting setting
+      → Requires: auto-enable dependency
+    → Update store state
+  → Notify user if auto-selection occurred (toast/badge)
 ```
 
 ### Persistence
 
-- **Settings store**: Persisted to `localStorage` (auto-save on every toggle)
-- **Profile store**: Persisted to `localStorage` + exportable as JSON files
-- **Execution store**: NOT persisted (ephemeral, per-session)
-- **Tauri mode**: Can persist to `%APPDATA%\WinPostGUI\` instead of localStorage
+- **Single store**: Persisted to `localStorage` key `winpostinstall-settings` (schema versioned)
+- **Profiles**: Persisted to store + exportable as JSON files
+- **Execution state**: NOT persisted (ephemeral, per-session)
+- **Hydration**: `hydrate()` action restores state from localStorage on app load
 
 ---
 
@@ -1428,6 +1493,62 @@ For users who can't install Tauri (e.g., running from a network share), the web 
 3. **One-click download** → user runs the .bat file
 
 This means the web app is useful even without direct PowerShell execution.
+
+---
+
+## Test Coverage
+
+### Vitest Test Suite
+
+The project uses **Vitest** + **jsdom** for unit testing of the Zustand store. Run with:
+
+```bash
+npm test          # Run all tests
+npm run test:watch # Watch mode
+npm run test:coverage # Coverage report (requires @vitest/coverage-v8)
+```
+
+**Current: 64 tests passing** across 15 describe blocks:
+
+| Describe Block | Tests | Covers |
+|----------------|-------|--------|
+| `initial state` | 10 | Default settings, profiles, undo log, execution state |
+| `toggleSetting` | 3 | Single setting toggle on/off |
+| `toggleAllSettings` | 3 | Enable/disable all, exclusive groups |
+| `toggleSoftware` | 2 | Software selection toggle |
+| `setSearchQuery` | 1 | Search query state |
+| `setActiveSectionId` | 2 | Active section, clear to null |
+| `setScenarioPickerOpen` | 2 | Scenario picker open/close |
+| `execution actions` | 5 | Start/pause/cancel/restart, progress, logs |
+| `apply result actions` | 3 | Apply result set/clear, dialog state |
+| `toggleBySafety exclusive groups` | 5 | Safe-only selection, Office versions, architectures |
+| `toggleAllSettings exclusive groups` | 4 | All selection, one per group, deselect |
+| `toggleSectionAll exclusive groups` | 5 | Office section, Performance/Gaming power plans, BrowserExtensions ad blockers, Network DNS |
+| `profile/scenario loading conflict resolution` | 1 | Loading profile with multiple Office versions |
+| `resolveConflicts` | 9 | No conflicts, disable riskier, unmet requires, manual dependency disable, cascading requires, cascading conflicts, Deb_6/Deb_7 no conflicts, persist to storage, already conflict-free |
+| `getters` | 4 | Active profile ID, default config, enabled/total counts, safety counts |
+
+### Test Configuration
+
+- **vitest.config.ts** — jsdom environment, `@/` path alias, globals enabled
+- **vitest.setup.ts** — jest-dom matchers, localStorage mock, cleanup between tests
+
+### What's Covered
+
+- ✅ All toggle actions (setting, section, safety-level, all settings, software)
+- ✅ Exclusive group behavior (5 groups: officeVersion, officeArch, powerPlan, adBlocker, dns)
+- ✅ Conflict resolution (conflicts, requires, cascading, manual dependency override)
+- ✅ Profile loading with conflicts (auto-resolution)
+- ✅ Deb_6/Deb_7 do NOT conflict with OneDrive/Office activation (data error regression test)
+- ✅ Getters and computed values
+- ✅ Hydration and persistence
+
+### What's NOT Covered (Integration/E2E)
+
+- Actual PowerShell execution (requires Windows + script)
+- UI interactions (requires Playwright or similar)
+- Network/API routes (requires MSW or similar)
+- File I/O for profile export/import (requires integration test)
 
 ---
 
