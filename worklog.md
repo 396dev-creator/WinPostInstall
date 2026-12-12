@@ -294,3 +294,29 @@ Stage Summary:
 - examples/ and skills/ are tutorial/tooling folders, not part of the WinPostInstall app
 - Build and test suite remain green
 
+---
+
+Task ID: 8
+Agent: Main Agent
+Task: Edge case tests, documentation update, i18n toast keys
+
+Work Log:
+- Added 3 new tests for requires edge cases:
+  - "should re-enable dependency when user manually disables it" (Exp_5 requires Exp_1)
+  - "should handle BH_3 requiring BH_1"
+  - "should handle cascading requires (A requires B, B requires C)"
+  Total: 64 tests
+- Updated IMPLEMENTATION-PLAN.md:
+  - File & Folder Structure: replaced multi-store architecture with actual single store (useAppStore.ts) and 15 winpost components
+  - State Management: added full AppState interface with 26 actions, Conflict Resolution System section (exclusive groups, conflicts, requires, resolution algorithm, flow)
+  - Test Coverage: new section with test table (15 describe blocks, 64 tests), configuration, covered/not-covered
+- Added i18n keys for toast messages: profileSaved, profileUpdated, profileDeleted, nothingToApply, scenarioApplied (en/ar/zh)
+- Updated AppHeader.tsx, ProfilesTab.tsx, ScenarioPicker.tsx to use i18n keys for toast titles (removed 7 hardcoded strings)
+- Verified: 0 tsc errors, 64/64 tests pass, build clean
+
+Stage Summary:
+- Edge case coverage complete for requires dependencies (manual disable, cascading)
+- IMPLEMENTATION-PLAN.md reflects actual architecture (single store, conflict resolution, test coverage)
+- Toast messages are now fully i18n-aware (en/ar/zh)
+- All hardcoded toast titles replaced with i18n keys
+
