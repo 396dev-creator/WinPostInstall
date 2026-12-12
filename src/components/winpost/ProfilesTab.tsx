@@ -21,6 +21,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { useAppStore } from "@/store/useAppStore";
+import { useI18n } from "@/lib/i18n";
 import { ProfileComparison } from "./ProfileComparison";
 import { toast } from "@/hooks/use-toast";
 
@@ -58,13 +59,14 @@ export function ProfilesTab() {
   const [compareA, setCompareA] = useState<string | null>(null);
   const [compareB, setCompareB] = useState<string | null>(null);
 
+  const { t } = useI18n();
   const enabledCount = Object.values(settings).filter(Boolean).length;
 
   const handleSave = () => {
     if (!newProfileName.trim()) return;
     saveProfile(newProfileName.trim(), newProfileDesc.trim());
     toast({
-      title: "Profile Saved",
+      title: t.profileSaved,
       description: `"${newProfileName.trim()}" saved with ${enabledCount} settings and ${selectedSoftware.length} apps.`,
     });
     setNewProfileName("");
@@ -299,7 +301,7 @@ export function ProfilesTab() {
                       onClick={() => {
                         updateProfile(profile.id);
                         toast({
-                          title: "Profile Updated",
+                          title: t.profileUpdated,
                           description: `"${profile.name}" updated with your current settings.`,
                         });
                       }}
@@ -316,7 +318,7 @@ export function ProfilesTab() {
                       onClick={() => {
                         deleteProfile(profile.id);
                         toast({
-                          title: "Profile Deleted",
+                          title: t.profileDeleted,
                           description: `"${profile.name}" has been removed.`,
                         });
                       }}

@@ -53,6 +53,12 @@ export interface TranslationStrings {
   preselectionDesc: string;
   preselectionToastTitle: string;
   preselectionToastDesc: string;
+  // Toast messages
+  profileSaved: string;
+  profileUpdated: string;
+  profileDeleted: string;
+  nothingToApply: string;
+  scenarioApplied: string;
 }
 
 const translations: Record<Locale, TranslationStrings> = {
@@ -96,6 +102,11 @@ const translations: Record<Locale, TranslationStrings> = {
     preselectionDesc: "Some settings were auto-selected as defaults by a preselection (All Safe / Safe + Mod / All). You can change them before applying:",
     preselectionToastTitle: "Preselection Applied",
     preselectionToastDesc: "setting(s) auto-selected as defaults. You can change them manually.",
+    profileSaved: "Profile Saved",
+    profileUpdated: "Profile Updated",
+    profileDeleted: "Profile Deleted",
+    nothingToApply: "Nothing to apply",
+    scenarioApplied: "Scenario Applied",
   },
   ar: {
     appTitle: "وين بوست إنستول",
@@ -137,6 +148,11 @@ const translations: Record<Locale, TranslationStrings> = {
     preselectionDesc: "بعض الإعدادات تم اختيارها تلقائياً كافتراض بواسطة التحديد المسبق (آمن فقط / آمن+متوسط / الكل). يمكنك تغييرها قبل التطبيق:",
     preselectionToastTitle: "تم تطبيق التحديد المسبق",
     preselectionToastDesc: "إعداد(ات) تم اختيارها تلقائياً كافتراض. يمكنك تغييرها يدوياً.",
+    profileSaved: "تم حفظ الملف الشخصي",
+    profileUpdated: "تم تحديث الملف الشخصي",
+    profileDeleted: "تم حذف الملف الشخصي",
+    nothingToApply: "لا يوجد شيء لتطبيقه",
+    scenarioApplied: "تم تطبيق السيناريو",
   },
   zh: {
     appTitle: "WinPostInstall",
@@ -178,6 +194,11 @@ const translations: Record<Locale, TranslationStrings> = {
     preselectionDesc: "部分设置由预选（仅安全 / 安全+中等 / 全部）自动选择为默认。你可以在应用前更改它们：",
     preselectionToastTitle: "已应用预选",
     preselectionToastDesc: "个设置已自动选择为默认。你可以手动更改它们。",
+    profileSaved: "已保存配置方案",
+    profileUpdated: "已更新配置方案",
+    profileDeleted: "已删除配置方案",
+    nothingToApply: "没有可应用的内容",
+    scenarioApplied: "已应用场景",
   },
 };
 

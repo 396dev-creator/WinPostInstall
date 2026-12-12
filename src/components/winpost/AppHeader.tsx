@@ -59,7 +59,7 @@ export function AppHeader({ onApply, onUndo, onPreview, onResolveAndApply }: App
     if (saveMode === "update" && activeProfileId && !activeProfile?.isBuiltin) {
       updateProfile(activeProfileId);
       toast({
-        title: "Profile Updated",
+        title: t.profileUpdated,
         description: `"${activeProfile?.name}" has been updated with your current settings.`,
       });
       setSaveDialogOpen(false);
@@ -67,7 +67,7 @@ export function AppHeader({ onApply, onUndo, onPreview, onResolveAndApply }: App
       if (!profileName.trim()) return;
       saveProfile(profileName.trim(), profileDesc.trim());
       toast({
-        title: "Profile Saved",
+        title: t.profileSaved,
         description: `"${profileName.trim()}" has been saved with ${enabledCount} settings and ${selectedSoftware.length} apps.`,
       });
       setProfileName("");
@@ -95,7 +95,7 @@ export function AppHeader({ onApply, onUndo, onPreview, onResolveAndApply }: App
     if (isApplying) return; // prevent double-click
     if (enabledCount === 0 && selectedSoftware.length === 0) {
       toast({
-        title: "Nothing to apply",
+        title: t.nothingToApply,
         description: "Select some settings or software first, then click Apply.",
         variant: "destructive",
       });
@@ -111,7 +111,7 @@ export function AppHeader({ onApply, onUndo, onPreview, onResolveAndApply }: App
       const success = await onApply();
       if (success === false) {
         toast({
-          title: "Nothing to apply",
+          title: t.nothingToApply,
           description: "No settings or software were selected.",
           variant: "destructive",
         });

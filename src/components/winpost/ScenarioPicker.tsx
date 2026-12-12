@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { clientScenarios, builtinProfiles, type ClientScenario } from "@/data/settings";
 import { useAppStore } from "@/store/useAppStore";
+import { useI18n } from "@/lib/i18n";
 import { toast } from "@/hooks/use-toast";
 
 const iconMap: Record<string, React.ComponentType<{ className?: string; style?: React.CSSProperties }>> = {
@@ -20,6 +21,7 @@ const iconMap: Record<string, React.ComponentType<{ className?: string; style?: 
 
 export function ScenarioPicker() {
   const { scenarioPickerOpen, setScenarioPickerOpen, applyScenario, activeScenarioId } = useAppStore();
+  const { t } = useI18n();
   const [selectedScenario, setSelectedScenario] = useState<ClientScenario | null>(null);
   const [step, setStep] = useState<"choose" | "confirm">("choose");
 
@@ -34,7 +36,7 @@ export function ScenarioPicker() {
     if (selectedScenario) {
       applyScenario(selectedScenario.id);
       toast({
-        title: "Scenario Applied",
+        title: t.scenarioApplied,
         description: `"${selectedScenario.name}" scenario has been loaded. Customize settings and click Apply to export.`,
       });
     }
