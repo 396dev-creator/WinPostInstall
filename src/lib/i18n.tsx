@@ -60,6 +60,8 @@ export interface TranslationStrings {
   nothingToApply: string;
   scenarioApplied: string;
   conflictsResolved: string;
+  configExported: string;
+  applyFailed: string;
   // Placeholders
   profileNamePlaceholder: string;
 }
@@ -111,6 +113,8 @@ const translations: Record<Locale, TranslationStrings> = {
     nothingToApply: "Nothing to apply",
     scenarioApplied: "Scenario Applied",
     conflictsResolved: "Conflicts Resolved",
+    configExported: "Config Exported!",
+    applyFailed: "Apply Failed",
     profileNamePlaceholder: "Profile name",
   },
   ar: {
@@ -159,6 +163,8 @@ const translations: Record<Locale, TranslationStrings> = {
     nothingToApply: "لا يوجد شيء لتطبيقه",
     scenarioApplied: "تم تطبيق السيناريو",
     conflictsResolved: "تم حل التعارضات",
+    configExported: "تم تصدير الإعدادات!",
+    applyFailed: "فشل التطبيق",
     profileNamePlaceholder: "اسم الملف الشخصي",
   },
   zh: {
@@ -207,6 +213,8 @@ const translations: Record<Locale, TranslationStrings> = {
     nothingToApply: "没有可应用的内容",
     scenarioApplied: "已应用场景",
     conflictsResolved: "已解决冲突",
+    configExported: "已导出配置!",
+    applyFailed: "应用失败",
     profileNamePlaceholder: "配置方案名称",
   },
 };

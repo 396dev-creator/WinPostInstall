@@ -121,14 +121,14 @@ export function AppHeader({ onApply, onUndo, onPreview, onResolveAndApply }: App
       // In browser mode, show a simple toast
       if (!isTauri) {
         toast({
-          title: "Config Exported!",
+          title: t.configExported,
           description: `${enabledCount} settings + ${selectedSoftware.length} software exported. Check Downloads for the .json file.`,
         });
       }
     } catch (err) {
       console.error("Apply failed:", err);
       toast({
-        title: "Apply Failed",
+        title: t.applyFailed,
         description: "Could not apply config. Check the browser console for details.",
         variant: "destructive",
       });
@@ -661,7 +661,7 @@ export function AppHeader({ onApply, onUndo, onPreview, onResolveAndApply }: App
                 }
                 setConflictDialogOpen(false);
                 toast({
-                  title: "Conflicts Resolved",
+                  title: t.conflictsResolved,
                   description: `${resolved.size} settings adjusted. Applying now…`,
                 });
                 // Small delay to let state settle, then apply
@@ -670,7 +670,7 @@ export function AppHeader({ onApply, onUndo, onPreview, onResolveAndApply }: App
                     await onApply();
                     if (!isTauri) {
                       toast({
-                        title: "Config Exported!",
+                        title: t.configExported,
                         description: "Conflicts resolved and config exported. Check Downloads for the .json file.",
                       });
                     }
