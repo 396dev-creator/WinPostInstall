@@ -13,7 +13,7 @@ import { clientScenarios, builtinProfiles, type ClientScenario } from "@/data/se
 import { useAppStore } from "@/store/useAppStore";
 import { toast } from "@/hooks/use-toast";
 
-const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
+const iconMap: Record<string, React.ComponentType<{ className?: string; style?: React.CSSProperties }>> = {
   ShieldCheck,
   Package,
 };
