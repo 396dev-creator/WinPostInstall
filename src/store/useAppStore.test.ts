@@ -421,6 +421,18 @@ describe("useAppStore", () => {
       // Should be BE_1 (first in the group, uBlock Origin)
       expect(enabledBlockers[0]).toBe("BE_1");
     });
+
+    it("should enable only one DNS configuration when enabling Network section", () => {
+      useAppStore.setState({ settings: {} });
+      useAppStore.getState().toggleSectionAll("Network", true);
+
+      const settings = useAppStore.getState().settings;
+      // Net_2 (Optimize DNS) and Net_8 (Cloudflare DNS) are in the same exclusiveGroup (dns)
+      const enabledDNS = ["Net_2", "Net_8"].filter((id) => settings[id] === true);
+      expect(enabledDNS.length).toBe(1);
+      // Should be Net_2 (first in the group)
+      expect(enabledDNS[0]).toBe("Net_2");
+    });
   });
 
   describe("profile/scenario loading conflict resolution", () => {
