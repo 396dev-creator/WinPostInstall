@@ -462,7 +462,7 @@ export function AppHeader({ onApply, onUndo, onPreview, onResolveAndApply }: App
                 className="space-y-2 overflow-hidden"
               >
                 <Input
-                  placeholder="Profile name"
+                  placeholder={t.profileNamePlaceholder}
                   value={profileName}
                   onChange={(e) => setProfileName(e.target.value)}
                   autoFocus

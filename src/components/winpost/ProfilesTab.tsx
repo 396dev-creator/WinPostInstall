@@ -130,7 +130,7 @@ export function ProfilesTab() {
               </DialogHeader>
               <div className="space-y-3 py-2">
                 <Input
-                  placeholder="Profile name"
+                  placeholder={t.profileNamePlaceholder}
                   value={newProfileName}
                   onChange={(e) => setNewProfileName(e.target.value)}
                   className="bg-[var(--wpi-card)] border-[var(--wpi-border)] text-[var(--wpi-text)] placeholder:text-[var(--wpi-muted)]"

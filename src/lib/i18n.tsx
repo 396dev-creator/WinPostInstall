@@ -59,6 +59,8 @@ export interface TranslationStrings {
   profileDeleted: string;
   nothingToApply: string;
   scenarioApplied: string;
+  // Placeholders
+  profileNamePlaceholder: string;
 }
 
 const translations: Record<Locale, TranslationStrings> = {
@@ -107,6 +109,7 @@ const translations: Record<Locale, TranslationStrings> = {
     profileDeleted: "Profile Deleted",
     nothingToApply: "Nothing to apply",
     scenarioApplied: "Scenario Applied",
+    profileNamePlaceholder: "Profile name",
   },
   ar: {
     appTitle: "وين بوست إنستول",
@@ -153,6 +156,7 @@ const translations: Record<Locale, TranslationStrings> = {
     profileDeleted: "تم حذف الملف الشخصي",
     nothingToApply: "لا يوجد شيء لتطبيقه",
     scenarioApplied: "تم تطبيق السيناريو",
+    profileNamePlaceholder: "اسم الملف الشخصي",
   },
   zh: {
     appTitle: "WinPostInstall",
@@ -199,6 +203,7 @@ const translations: Record<Locale, TranslationStrings> = {
     profileDeleted: "已删除配置方案",
     nothingToApply: "没有可应用的内容",
     scenarioApplied: "已应用场景",
+    profileNamePlaceholder: "配置方案名称",
   },
 };
 
