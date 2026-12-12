@@ -251,3 +251,30 @@ Stage Summary:
 - Profile/scenario loading auto-resolves conflicts
 - 56/56 tests passing, build clean
 
+---
+
+Task ID: 6
+Agent: Main Agent
+Task: Fix i18n coverage, tsc errors, bogus conflict data, and add exclusive groups
+
+Work Log:
+- Added 35 missing i18n keys to TranslationStrings interface and en/ar/zh objects:
+  - Settings section: appSettings, appSettingsDesc, appearance, appearanceDesc, theme, themeDesc, language, languageDesc, powershellPathDesc, powershellPathNote, logLocationDesc, logLocationNote, autoCreateRestorePoint, autoCreateRestorePointDesc, autoElevate, autoElevateDesc, defaultProfile, defaultProfileDesc, miscActions, miscActionsDesc, save, reset, infoTitle, infoDesc
+  - Execute section: executeView, executeViewDesc, executeViewReady, executeViewReadyDesc, executeLogs, executeLogsDesc, noLogs, clear, restart
+  - Header: settings
+- Fixed ScenarioPicker.tsx Icon type to accept style prop (2 tsc errors)
+- Removed bogus conflict entries: Deb_6 (Remove Maps) vs OD_1/OD_2 (OneDrive) and Deb_7 (Remove People) vs Off_Act/Act_Off (Office activation) — these were data errors, not real conflicts
+- Added 3 exclusive groups:
+  - powerPlan: Perf_2 (High Performance), Gam_8 (Gaming power plan)
+  - adBlocker: BE_1 (uBlock Origin), BE_2 (AdGuard), BE_3 (AdBlock Plus)
+  - dns: Net_2 (Optimize DNS), Net_8 (Set DNS to Cloudflare)
+- Added 4 new tests for the new exclusive groups and fixed the cascading conflicts test to use Svc_1/Svc_2 instead of the bogus Deb_6/OD_1 pair — total 61 tests
+- Build verified clean, 0 tsc errors in src/
+
+Stage Summary:
+- All Settings/Execute page i18n keys now present (en/ar/zh)
+- tsc errors in app code resolved (5 remaining are pre-existing in examples/websocket and skills folders)
+- Deb_6/Deb_7 conflict data fixed — no spurious conflicts with OneDrive or Office activation
+- 5 exclusive groups total: officeVersion, officeArch, powerPlan, adBlocker, dns
+- 61/61 tests passing, build clean
+
