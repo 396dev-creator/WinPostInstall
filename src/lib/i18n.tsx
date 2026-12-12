@@ -59,6 +59,7 @@ export interface TranslationStrings {
   profileDeleted: string;
   nothingToApply: string;
   scenarioApplied: string;
+  conflictsResolved: string;
   // Placeholders
   profileNamePlaceholder: string;
 }
@@ -109,6 +110,7 @@ const translations: Record<Locale, TranslationStrings> = {
     profileDeleted: "Profile Deleted",
     nothingToApply: "Nothing to apply",
     scenarioApplied: "Scenario Applied",
+    conflictsResolved: "Conflicts Resolved",
     profileNamePlaceholder: "Profile name",
   },
   ar: {
@@ -156,6 +158,7 @@ const translations: Record<Locale, TranslationStrings> = {
     profileDeleted: "تم حذف الملف الشخصي",
     nothingToApply: "لا يوجد شيء لتطبيقه",
     scenarioApplied: "تم تطبيق السيناريو",
+    conflictsResolved: "تم حل التعارضات",
     profileNamePlaceholder: "اسم الملف الشخصي",
   },
   zh: {
@@ -203,6 +206,7 @@ const translations: Record<Locale, TranslationStrings> = {
     profileDeleted: "已删除配置方案",
     nothingToApply: "没有可应用的内容",
     scenarioApplied: "已应用场景",
+    conflictsResolved: "已解决冲突",
     profileNamePlaceholder: "配置方案名称",
   },
 };

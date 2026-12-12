@@ -76,7 +76,7 @@ export function PreviewTab() {
   const handleResolveAllConflicts = () => {
     const { resolvedCount, remainingConflicts } = resolveConflicts();
     toast({
-      title: "Conflicts Resolved",
+      title: t.conflictsResolved,
       description: remainingConflicts > 0
         ? `${resolvedCount} settings adjusted. ${remainingConflicts} conflict(s) remain — review manually.`
         : `${resolvedCount} settings adjusted to eliminate all conflicts.`,
