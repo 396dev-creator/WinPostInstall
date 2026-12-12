@@ -48,6 +48,21 @@ interface AppState {
   isApplying: boolean;
   applyResult: ApplyResult | null;
   applyResultDialogOpen: boolean;
+  // Execution view (live progress + streaming logs)
+  executionProgress: number;
+  executionLogs: { timestamp: string; level: string; message: string }[];
+  executionSections: { id: string; name: string; status: "pending" | "running" | "completed" | "failed"; changed: number; total: number; errors: string[] }[];
+  setExecutionProgress: (progress: number) => void;
+  setExecutionLogs: (logs: { timestamp: string; level: string; message: string }[]) => void;
+  setExecutionSections: (sections: { id: string; name: string; status: "pending" | "running" | "completed" | "failed"; changed: number; total: number; errors: string[] }[]) => void;
+  setApplyResult: (result: ApplyResult | null) => void;
+  clearApplyResult: () => void;
+  setApplyResultDialogOpen: (open: boolean) => void;
+  // Execution view management
+  startExecution: () => void;
+  pauseExecution: () => void;
+  cancelExecution: () => void;
+  restartExecution: () => void;
 
   // Actions
   hydrate: () => void;
@@ -68,11 +83,11 @@ interface AppState {
   updateProfile: (profileId: string) => void;
   applyScenario: (scenarioId: string) => void;
   setScenarioPickerOpen: (open: boolean) => void;
-  setApplyResultDialogOpen: (open: boolean) => void;
-  clearApplyResult: () => void;
   undoChange: (undoId: string) => void;
   undoAll: () => void;
   undoBySafety: (safetyLevels: Array<"Safe" | "Moderate" | "Risky">) => void;
+  getActiveProfileId: () => string | null;
+  getDefaultConfig: () => object;
   getEnabledCount: (sectionId: string) => number;
   getTotalCount: (sectionId: string) => number;
   getGlobalSafetyCounts: () => SafetyCounts;
@@ -80,6 +95,7 @@ interface AppState {
   getSectionSafetyCounts: (sectionId: string) => SafetyCounts;
   getSectionEnabledSafetyCounts: (sectionId: string) => SafetyCounts;
   generateConfig: () => object;
+  resolveConflicts: () => { settings: Record<string, boolean>; resolvedCount: number; remainingConflicts: number };
 }
 
 const STORAGE_KEY = "winpostinstall-profiles";
@@ -117,20 +133,114 @@ function getDefaultSettings(): Record<string, boolean> {
   return settings;
 }
 
+/**
+ * Apply settings with exclusive-group and conflict awareness.
+ * When enabling: only one setting per exclusiveGroup, and resolve non-exclusive
+ * conflicts by disabling the target. When disabling: disable all matching.
+ */
+function applySettingsFiltered(
+  current: Record<string, boolean>,
+  settingsToChange: string[],
+  enabled: boolean
+): Record<string, boolean> {
+  const newSettings = { ...current };
+
+  // Collect settings to change
+  if (enabled) {
+    settingsToChange.forEach((id) => {
+      newSettings[id] = true;
+    });
+  } else {
+    settingsToChange.forEach((id) => {
+      newSettings[id] = false;
+    });
+  }
+
+  // Resolve conflicts and exclusive groups
+  return resolveSettingsConflicts(newSettings);
+}
+
+/**
+ * Resolve conflicts in a settings object without touching store state.
+ * Ensures exclusive groups have at most one enabled and resolves non-exclusive
+ * conflicts by disabling the target.
+ */
+function resolveSettingsConflicts(settings: Record<string, boolean>): Record<string, boolean> {
+  const newSettings = { ...settings };
+
+  // Ensure exclusive groups have at most one enabled
+  const exclusiveGroups: Record<string, string[]> = {};
+  sections.forEach((section) => {
+    section.settings.forEach((s) => {
+      if (s.exclusiveGroup) {
+        if (!exclusiveGroups[s.exclusiveGroup]) {
+          exclusiveGroups[s.exclusiveGroup] = [];
+        }
+        exclusiveGroups[s.exclusiveGroup].push(s.id);
+      }
+    });
+  });
+
+  Object.entries(exclusiveGroups).forEach(([, ids]) => {
+    const enabledIds = ids.filter((id) => newSettings[id]);
+    if (enabledIds.length > 1) {
+      // Keep only the first (recommended), disable the rest
+      enabledIds.slice(1).forEach((id) => {
+        newSettings[id] = false;
+      });
+    }
+  });
+
+  // Resolve non-exclusive conflicts
+  const conflicts = getAllConflicts(newSettings);
+  conflicts.forEach((conflict) => {
+    if (conflict.type === "conflict") {
+      if (newSettings[conflict.targetId]) {
+        newSettings[conflict.targetId] = false;
+      }
+    } else if (conflict.type === "unmet_require") {
+      if (!newSettings[conflict.targetId]) {
+        newSettings[conflict.targetId] = true;
+      }
+    }
+  });
+
+  // Re-check after conflict resolution for cascading conflicts
+  const remaining = getAllConflicts(newSettings);
+  if (remaining.length > 0) {
+    remaining.forEach((conflict) => {
+      if (conflict.type === "conflict") {
+        if (newSettings[conflict.targetId]) {
+          newSettings[conflict.targetId] = false;
+        }
+      } else if (conflict.type === "unmet_require") {
+        if (!newSettings[conflict.targetId]) {
+          newSettings[conflict.targetId] = true;
+        }
+      }
+    });
+  }
+
+  return newSettings;
+}
+
 export const useAppStore = create<AppState>((set, get) => ({
   hydrated: false,
   settings: getDefaultSettings(),
-  selectedSoftware: [],
+  selectedSoftware: [] as string[],
   profiles: [...builtinProfiles],
   activeProfileId: null,
   activeScenarioId: null,
   searchQuery: "",
-  undoLog: [],
+  undoLog: [] as UndoEntry[],
   activeSectionId: null,
   scenarioPickerOpen: false,
   isApplying: false,
   applyResult: null,
   applyResultDialogOpen: false,
+  executionProgress: 0,
+  executionLogs: [] as { timestamp: string; level: string; message: string }[],
+  executionSections: [] as { id: string; name: string; status: "pending" | "running" | "completed" | "failed"; changed: number; total: number; errors: string[] }[],
 
   hydrate: () => {
     if (get().hydrated) return;
@@ -212,10 +322,8 @@ export const useAppStore = create<AppState>((set, get) => ({
     set((state) => {
       const section = sections.find((s) => s.id === sectionId);
       if (!section) return state;
-      const newSettings = { ...state.settings };
-      section.settings.forEach((s) => {
-        newSettings[s.id] = enabled;
-      });
+      const ids = section.settings.map((s) => s.id);
+      const newSettings = applySettingsFiltered(state.settings, ids, enabled);
       saveToStorage(SETTINGS_KEY, newSettings);
       return { settings: newSettings };
     });
@@ -223,14 +331,11 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   toggleBySafety: (safetyLevels: Array<"Safe" | "Moderate" | "Risky">, enabled: boolean) => {
     set((state) => {
-      const newSettings = { ...state.settings };
-      sections.forEach((section) => {
-        section.settings.forEach((s) => {
-          if (safetyLevels.includes(s.safety)) {
-            newSettings[s.id] = enabled;
-          }
-        });
-      });
+      const ids = sections
+        .flatMap((section) => section.settings)
+        .filter((s) => safetyLevels.includes(s.safety))
+        .map((s) => s.id);
+      const newSettings = applySettingsFiltered(state.settings, ids, enabled);
       saveToStorage(SETTINGS_KEY, newSettings);
       return { settings: newSettings };
     });
@@ -240,12 +345,10 @@ export const useAppStore = create<AppState>((set, get) => ({
     set((state) => {
       const section = sections.find((s) => s.id === sectionId);
       if (!section) return state;
-      const newSettings = { ...state.settings };
-      section.settings.forEach((s) => {
-        if (safetyLevels.includes(s.safety)) {
-          newSettings[s.id] = enabled;
-        }
-      });
+      const ids = section.settings
+        .filter((s) => safetyLevels.includes(s.safety))
+        .map((s) => s.id);
+      const newSettings = applySettingsFiltered(state.settings, ids, enabled);
       saveToStorage(SETTINGS_KEY, newSettings);
       return { settings: newSettings };
     });
@@ -253,12 +356,8 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   toggleAllSettings: (enabled: boolean) => {
     set((state) => {
-      const newSettings = { ...state.settings };
-      sections.forEach((section) => {
-        section.settings.forEach((s) => {
-          newSettings[s.id] = enabled;
-        });
-      });
+      const ids = sections.flatMap((section) => section.settings.map((s) => s.id));
+      const newSettings = applySettingsFiltered(state.settings, ids, enabled);
       saveToStorage(SETTINGS_KEY, newSettings);
       return { settings: newSettings };
     });
@@ -293,11 +392,15 @@ export const useAppStore = create<AppState>((set, get) => ({
         newSettings[key] = value;
       }
     });
-    saveToStorage(SETTINGS_KEY, newSettings);
+
+    // Resolve conflicts/exclusive groups in the loaded settings
+    const resolved = resolveSettingsConflicts(newSettings);
+
+    saveToStorage(SETTINGS_KEY, resolved);
     saveToStorage(SOFTWARE_KEY, profile.software);
     saveToStorage(ACTIVE_PROFILE_KEY, scenario.profileId);
     set({
-      settings: newSettings,
+      settings: resolved,
       selectedSoftware: [...profile.software],
       activeProfileId: scenario.profileId,
       activeScenarioId: scenarioId,
@@ -321,11 +424,15 @@ export const useAppStore = create<AppState>((set, get) => ({
         newSettings[key] = value;
       }
     });
-    saveToStorage(SETTINGS_KEY, newSettings);
+
+    // Resolve conflicts/exclusive groups in the loaded settings
+    const resolved = resolveSettingsConflicts(newSettings);
+
+    saveToStorage(SETTINGS_KEY, resolved);
     saveToStorage(SOFTWARE_KEY, profile.software);
     saveToStorage(ACTIVE_PROFILE_KEY, profileId);
     set({
-      settings: newSettings,
+      settings: resolved,
       selectedSoftware: [...profile.software],
       activeProfileId: profileId,
     });
@@ -425,6 +532,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   setApplyResultDialogOpen: (open: boolean) => set({ applyResultDialogOpen: open }),
+
+  setApplyResult: (result: ApplyResult | null) => set({ applyResult: result }),
 
   clearApplyResult: () => set({ applyResult: null, applyResultDialogOpen: false }),
 
@@ -547,6 +656,13 @@ export const useAppStore = create<AppState>((set, get) => ({
     });
   },
 
+  getActiveProfileId: () => get().activeProfileId,
+
+  getDefaultConfig: () => {
+    const state = get();
+    return state.generateConfig();
+  },
+
   getEnabledCount: (sectionId: string) => {
     const state = get();
     const section = sections.find((s) => s.id === sectionId);
@@ -632,4 +748,85 @@ export const useAppStore = create<AppState>((set, get) => ({
       activeScenario: state.activeScenarioId,
     };
   },
+  // ─── Conflict resolution ───
+  resolveConflicts: () => {
+    const state = get();
+    let current = { ...state.settings };
+    let resolvedCount = 0;
+
+    // Safety order: lower index = riskier (should be disabled when in conflict)
+    const safetyOrder: Record<string, number> = { Risky: 0, Moderate: 1, Safe: 2 };
+
+    // Helper: get safety level for a setting ID
+    const getSafety = (id: string): "Safe" | "Moderate" | "Risky" => {
+      for (const section of sections) {
+        const found = section.settings.find((s) => s.id === id);
+        if (found) return found.safety;
+      }
+      return "Safe";
+    };
+
+    // Iterate up to 50 times to resolve cascading conflicts
+    for (let iteration = 0; iteration < 50; iteration++) {
+      const conflicts = getAllConflicts(current);
+      if (conflicts.length === 0) {
+        saveToStorage(SETTINGS_KEY, current);
+        return { settings: current, resolvedCount, remainingConflicts: 0 };
+      }
+
+      // Resolve each conflict in this iteration
+      for (const conflict of conflicts) {
+        if (conflict.type === "conflict") {
+          // Two settings can't both be enabled.
+          // Disable the riskier one; if equal safety, disable the target
+          // (the one that was enabled first / the primary one).
+          const settingSafety = getSafety(conflict.settingId);
+          const targetSafety = getSafety(conflict.targetId);
+          const settingRank = safetyOrder[settingSafety];
+          const targetRank = safetyOrder[targetSafety];
+
+          let toDisable: string;
+          if (settingRank < targetRank) {
+            toDisable = conflict.settingId;
+          } else if (targetRank < settingRank) {
+            toDisable = conflict.targetId;
+          } else {
+            // Equal safety — disable the target (the "second" setting)
+            toDisable = conflict.targetId;
+          }
+
+          if (current[toDisable]) {
+            current[toDisable] = false;
+            resolvedCount++;
+          }
+        } else if (conflict.type === "unmet_require") {
+          // Enable the required dependency
+          const reqId = conflict.targetId;
+          if (!current[reqId]) {
+            current[reqId] = true;
+            resolvedCount++;
+          }
+        }
+      }
+
+      // Re-check after all changes in this iteration
+      const remaining = getAllConflicts(current);
+      if (remaining.length === 0) {
+        saveToStorage(SETTINGS_KEY, current);
+        return { settings: current, resolvedCount, remainingConflicts: 0 };
+      }
+    }
+
+    // Max iterations reached — return current state with remaining conflicts
+    saveToStorage(SETTINGS_KEY, current);
+    return { settings: current, resolvedCount, remainingConflicts: getAllConflicts(current).length };
+  },
+  // ─── Execution view management ───
+  setExecutionLogs: (logs: { timestamp: string; level: string; message: string }[]) => set({ executionLogs: logs }),
+  setExecutionSections: (sections: { id: string; name: string; status: "pending" | "running" | "completed" | "failed"; changed: number; total: number; errors: string[] }[]) => set({ executionSections: sections }),
+  setExecutionProgress: (progress: number) => set({ executionProgress: progress }),
+  startExecution: () => set({ isApplying: true, applyResult: null, executionProgress: 0, executionLogs: [], executionSections: [] }),
+  pauseExecution: () => set({ isApplying: false }),
+  cancelExecution: () => set({ isApplying: false, applyResult: null, executionProgress: 0, executionLogs: [], executionSections: [] }),
+  restartExecution: () => set({ isApplying: true, applyResult: null, executionProgress: 0, executionLogs: [], executionSections: [] }),
 }));

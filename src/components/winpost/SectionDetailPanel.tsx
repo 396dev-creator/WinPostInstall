@@ -298,6 +298,12 @@ export function SectionDetailPanel() {
                   const conflicts = isEnabled ? checkSettingConflicts(setting.id, settings) : [];
                   const hasConflicts = conflicts.length > 0;
                   const hasDeps = !!settingDependencies[setting.id];
+
+                  // Check if this is an auto-selected default in an exclusive group
+                  const isAutoSelectedDefault = setting.exclusiveGroup && isEnabled && (() => {
+                    const group = section.settings.filter((s) => s.exclusiveGroup === setting.exclusiveGroup);
+                    return group[0]?.id === setting.id;
+                  })();
                   return (
                     <motion.div
                       key={setting.id}
@@ -318,6 +324,11 @@ export function SectionDetailPanel() {
                             {setting.name}
                           </span>
                           <SafetyBadge safety={setting.safety} compact />
+                          {isAutoSelectedDefault && (
+                            <Badge variant="outline" className="h-4 text-[9px] bg-[var(--wpi-accent-10)] border-[var(--wpi-accent-20)] text-[var(--wpi-accent)]">
+                              Preselected
+                            </Badge>
+                          )}
                           {hasDeps && !hasConflicts && (
                             <TooltipProvider delayDuration={300}>
                               <Tooltip>

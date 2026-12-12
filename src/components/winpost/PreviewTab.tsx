@@ -2,18 +2,20 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import { Download, AlertTriangle, CheckCircle2, Shield, ShieldAlert, ShieldX, AlertCircle, RotateCcw, Zap, Loader2, X, Plus, ArrowRight, Wrench } from "lucide-react";
+import { Download, AlertTriangle, CheckCircle2, Shield, ShieldAlert, ShieldX, AlertCircle, RotateCcw, Zap, Loader2, X, Plus, ArrowRight, Wrench, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Checkbox } from "@/components/ui/checkbox";
 import { sections, getAllConflicts } from "@/data/settings";
 import { useAppStore } from "@/store/useAppStore";
+import { useI18n } from "@/lib/i18n";
 import { SafetyBadge } from "./SafetyBadge";
 import { toast } from "@/hooks/use-toast";
 
 export function PreviewTab() {
-  const { settings, selectedSoftware, applyChanges, generateConfig, isApplying, toggleSetting } = useAppStore();
+  const { settings, selectedSoftware, applyChanges, generateConfig, isApplying, toggleSetting, resolveConflicts } = useAppStore();
+  const { t } = useI18n();
   const [createRestorePoint, setCreateRestorePoint] = React.useState(true);
 
   const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -44,6 +46,14 @@ export function PreviewTab() {
   const allConflicts = getAllConflicts(settings);
   const hasConflicts = allConflicts.length > 0;
 
+  // Detect exclusive group settings that are enabled (auto-selected by preselection)
+  const exclusiveEnabledSettings = sections.flatMap((section) =>
+    section.settings
+      .filter((s) => s.exclusiveGroup && settings[s.id])
+      .map((s) => ({ id: s.id, name: s.name, group: s.exclusiveGroup }))
+  );
+  const hasExclusiveSelections = exclusiveEnabledSettings.length > 0;
+
   // Helper: get safety level for a setting ID
   const getSafetyForId = (id: string): "Safe" | "Moderate" | "Risky" => {
     for (const section of sections) {
@@ -62,36 +72,15 @@ export function PreviewTab() {
     return "";
   };
 
-  // Auto-resolve conflicts: for each conflict, disable the riskier setting
+  // Auto-resolve conflicts: use the store's resolveConflicts for proper cascade handling
   const handleResolveAllConflicts = () => {
-    const resolved = new Set<string>();
-    for (const conflict of allConflicts) {
-      if (conflict.type === "conflict") {
-        const settingSafety = getSafetyForId(conflict.settingId);
-        const targetSafety = getSafetyForId(conflict.targetId);
-        // Disable the riskier one; if equal, disable the target
-        if (settingSafety === "Risky" || (settingSafety === "Moderate" && targetSafety === "Safe")) {
-          if (!resolved.has(conflict.settingId)) {
-            toggleSetting(conflict.settingId);
-            resolved.add(conflict.settingId);
-          }
-        } else {
-          if (!resolved.has(conflict.targetId)) {
-            toggleSetting(conflict.targetId);
-            resolved.add(conflict.targetId);
-          }
-        }
-      } else if (conflict.type === "unmet_require") {
-        // For unmet requirements, enable the required setting
-        if (!resolved.has(conflict.targetId)) {
-          toggleSetting(conflict.targetId);
-          resolved.add(conflict.targetId);
-        }
-      }
-    }
+    const { resolvedCount, remainingConflicts } = resolveConflicts();
     toast({
       title: "Conflicts Resolved",
-      description: `${resolved.size} settings adjusted to eliminate conflicts.`,
+      description: remainingConflicts > 0
+        ? `${resolvedCount} settings adjusted. ${remainingConflicts} conflict(s) remain — review manually.`
+        : `${resolvedCount} settings adjusted to eliminate all conflicts.`,
+      variant: remainingConflicts > 0 ? "destructive" : "default",
     });
   };
 
@@ -199,6 +188,36 @@ export function PreviewTab() {
             <p className="text-[10px] text-[var(--wpi-risky)]/70">Risky Changes</p>
           </motion.div>
         </div>
+      )}
+
+      {/* ═══ Exclusive selections notice ═══ */}
+      {hasExclusiveSelections && !hasConflicts && (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="rounded-xl border border-[var(--wpi-accent-20)] bg-[var(--wpi-accent-5)] p-4"
+        >
+          <div className="flex items-start gap-3">
+            <Info className="h-5 w-5 text-[var(--wpi-accent)] shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <h3 className="text-sm font-semibold text-[var(--wpi-accent)] mb-1">
+                {t.preselectionTitle}
+              </h3>
+              <p className="text-xs text-[var(--wpi-accent)]/70 mb-2">
+                {t.preselectionDesc}
+              </p>
+              <ul className="text-xs text-[var(--wpi-text)]/80 space-y-1">
+                {exclusiveEnabledSettings.map((s) => (
+                  <li key={s.id} className="flex items-center gap-2">
+                    <span className="text-[var(--wpi-accent)]">•</span>
+                    <span>{s.name}</span>
+                    <span className="text-[var(--wpi-muted)]">({s.group})</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </motion.div>
       )}
 
       {/* Safety warnings */}

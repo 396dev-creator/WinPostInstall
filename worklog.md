@@ -222,3 +222,32 @@ Stage Summary:
 - Client scenario system fully implemented and integrated
 - All 7 existing improvements verified (theme toggle, deps/conflicts, batch undo, restore point, config diff, i18n, registry scanner)
 - Project builds clean, packaged at 226KB zip
+
+---
+
+Task ID: 5
+Agent: Main Agent
+Task: Implement dependency/conflict resolution system with exclusive groups and notifications
+
+Work Log:
+- Added resolveConflicts() to Zustand store: iterative resolver (up to 50 iterations) that disables riskier settings in conflicts and enables required dependencies for unmet_require
+- Added applySettingsFiltered() helper: shared logic for exclusive-group-aware toggling (only one setting per exclusiveGroup when enabling)
+- Added resolveSettingsConflicts() helper: resolves conflicts on a settings object without touching store state (used by profile/scenario loading)
+- Refactored toggleBySafety, toggleAllSettings, toggleSectionAll, toggleSectionBySafety to use applySettingsFiltered (all now handle exclusive groups + conflicts)
+- Added exclusiveGroup-aware behavior: "All Safe" / "Safe+Mod" / "All" now enable only one Office version (Off_V365) and one architecture (Off_Arch64) instead of all conflicting versions
+- Added notifyPreselection() to QuickSelectBar: toast notification when preselection auto-selects exclusive group defaults
+- Added notifyAllPreselection() for "All" selection (after confirmation dialog)
+- Added Preselection Settings notice in PreviewTab: shows which exclusive settings were auto-selected before applying
+- Added "Preselected" badge in SectionDetailPanel: marks auto-selected exclusive group defaults
+- Added resolveSettingsConflicts() call in loadProfile() and applyScenario(): profiles with conflicting settings are auto-resolved on load
+- Added i18n keys: preselectionTitle, preselectionDesc, preselectionToastTitle, preselectionToastDesc (en/ar/zh)
+- Added 7 new tests: toggleAllSettings/toggleSectionAll exclusive groups (6), profile loading conflict resolution (1) — total 56 tests
+- Build verified clean (Next.js 16.1.1 Turbopack)
+
+Stage Summary:
+- Conflict resolution system fully implemented (iterative, safety-aware, cascading-aware)
+- All toggle functions now handle exclusive groups (no more multi-Office-version conflicts)
+- Notifications for auto-selected preselection defaults (toast + inline notice + badge)
+- Profile/scenario loading auto-resolves conflicts
+- 56/56 tests passing, build clean
+

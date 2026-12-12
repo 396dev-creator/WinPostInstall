@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { motion } from "framer-motion";
 import {
   Shield, ShieldAlert, ShieldX, CheckCircle2,
-  XCircle, Zap,
+  XCircle, Zap, Info,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +24,36 @@ import {
 } from "@/components/ui/dialog";
 import { sections } from "@/data/settings";
 import { useAppStore } from "@/store/useAppStore";
+import { useI18n } from "@/lib/i18n";
+import { toast } from "@/hooks/use-toast";
+
+// Helper: get names of auto-selected exclusive group settings
+function getAutoSelectedExclusiveSettings(
+  settingsBefore: Record<string, boolean>,
+  settingsAfter: Record<string, boolean>,
+  safetyLevels: Array<"Safe" | "Moderate" | "Risky">
+): string[] {
+  const autoSelected: string[] = [];
+
+  sections.forEach((section) => {
+    section.settings.forEach((s) => {
+      if (!safetyLevels.includes(s.safety)) return;
+      if (!s.exclusiveGroup) return;
+
+      const wasEnabled = settingsBefore[s.id] === true;
+      const isEnabled = settingsAfter[s.id] === true;
+
+      // Was just enabled by this action and is in an exclusive group
+      if (!wasEnabled && isEnabled) {
+        // Check if other settings in the same group were also enabled
+        // (meaning this was auto-selected as the default for the group)
+        autoSelected.push(`${s.name} (exclusive group: ${s.exclusiveGroup})`);
+      }
+    });
+  });
+
+  return autoSelected;
+}
 
 export function QuickSelectBar() {
   const {
@@ -33,6 +63,7 @@ export function QuickSelectBar() {
     getGlobalSafetyCounts,
     getGlobalEnabledSafetyCounts,
   } = useAppStore();
+  const { t } = useI18n();
 
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<{
@@ -59,21 +90,60 @@ export function QuickSelectBar() {
   const someSafeModEnabled =
     (enabledCounts.Safe > 0 || enabledCounts.Moderate > 0) && !allSafeModEnabled;
 
+  // Notify about auto-selected exclusive group settings when preselecting
+  const notifyPreselection = (
+    safetyLevels: Array<"Safe" | "Moderate" | "Risky">,
+    enabled: boolean
+  ) => {
+    if (!enabled) return; // Only notify when enabling
+
+    const before = { ...settings };
+    toggleBySafety(safetyLevels, enabled);
+    const after = useAppStore.getState().settings;
+
+    const autoSelected = getAutoSelectedExclusiveSettings(before, after, safetyLevels);
+    if (autoSelected.length > 0) {
+      toast({
+        title: t.preselectionToastTitle,
+        description: `${autoSelected.length} ${t.preselectionToastDesc}`,
+        duration: 6000,
+      });
+    }
+  };
+
   const handleSelectSafe = () => {
-    toggleBySafety(["Safe", "Moderate", "Risky"], false);
-    toggleBySafety(["Safe"], true);
+    notifyPreselection(["Safe", "Moderate", "Risky"], false);
+    notifyPreselection(["Safe"], true);
   };
 
   const handleSelectSafeModerate = () => {
-    toggleBySafety(["Safe", "Moderate", "Risky"], false);
-    toggleBySafety(["Safe", "Moderate"], true);
+    notifyPreselection(["Safe", "Moderate", "Risky"], false);
+    notifyPreselection(["Safe", "Moderate"], true);
+  };
+
+  // Notify about auto-selected exclusive group settings when using toggleAllSettings
+  const notifyAllPreselection = (enabled: boolean) => {
+    if (!enabled) return; // Only notify when enabling
+
+    const before = { ...settings };
+    toggleAllSettings(enabled);
+    const after = useAppStore.getState().settings;
+
+    const autoSelected = getAutoSelectedExclusiveSettings(before, after, ["Safe", "Moderate", "Risky"]);
+    if (autoSelected.length > 0) {
+      toast({
+        title: t.preselectionToastTitle,
+        description: `${autoSelected.length} ${t.preselectionToastDesc}`,
+        duration: 6000,
+      });
+    }
   };
 
   const handleSelectAll = () => {
     setPendingAction({
       label: "Enable ALL settings (including Risky)",
       action: () => {
-        toggleAllSettings(true);
+        notifyAllPreselection(true);
         setConfirmOpen(false);
         setPendingAction(null);
       },

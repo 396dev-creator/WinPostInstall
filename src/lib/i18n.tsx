@@ -48,6 +48,11 @@ export interface TranslationStrings {
   kbAllSafe: string;
   kbSafeMod: string;
   kbNone: string;
+  // Preselection notifications
+  preselectionTitle: string;
+  preselectionDesc: string;
+  preselectionToastTitle: string;
+  preselectionToastDesc: string;
 }
 
 const translations: Record<Locale, TranslationStrings> = {
@@ -86,6 +91,11 @@ const translations: Record<Locale, TranslationStrings> = {
     kbAllSafe: "All Safe",
     kbSafeMod: "Safe+Mod",
     kbNone: "None",
+    // Preselection notifications
+    preselectionTitle: "Preselection Settings",
+    preselectionDesc: "Some settings were auto-selected as defaults by a preselection (All Safe / Safe + Mod / All). You can change them before applying:",
+    preselectionToastTitle: "Preselection Applied",
+    preselectionToastDesc: "setting(s) auto-selected as defaults. You can change them manually.",
   },
   ar: {
     appTitle: "وين بوست إنستول",
@@ -122,6 +132,11 @@ const translations: Record<Locale, TranslationStrings> = {
     kbAllSafe: "آمن فقط",
     kbSafeMod: "آمن+متوسط",
     kbNone: "لا شيء",
+    // Preselection notifications
+    preselectionTitle: "إعدادات التحديد المسبق",
+    preselectionDesc: "بعض الإعدادات تم اختيارها تلقائياً كافتراض بواسطة التحديد المسبق (آمن فقط / آمن+متوسط / الكل). يمكنك تغييرها قبل التطبيق:",
+    preselectionToastTitle: "تم تطبيق التحديد المسبق",
+    preselectionToastDesc: "إعداد(ات) تم اختيارها تلقائياً كافتراض. يمكنك تغييرها يدوياً.",
   },
   zh: {
     appTitle: "WinPostInstall",
@@ -158,6 +173,11 @@ const translations: Record<Locale, TranslationStrings> = {
     kbAllSafe: "仅安全",
     kbSafeMod: "安全+中",
     kbNone: "无",
+    // Preselection notifications
+    preselectionTitle: "预选设置",
+    preselectionDesc: "部分设置由预选（仅安全 / 安全+中等 / 全部）自动选择为默认。你可以在应用前更改它们：",
+    preselectionToastTitle: "已应用预选",
+    preselectionToastDesc: "个设置已自动选择为默认。你可以手动更改它们。",
   },
 };
 
@@ -207,3 +227,4 @@ export const localeNames: Record<Locale, string> = {
   ar: "العربية",
   zh: "中文",
 };
+
