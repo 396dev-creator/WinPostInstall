@@ -521,6 +521,64 @@ describe("useAppStore", () => {
       expect(result.remainingConflicts).toBe(0);
     });
 
+    it("should re-enable dependency when user manually disables it", () => {
+      // Enable Exp_5 (requires Exp_1), then manually disable Exp_1
+      useAppStore.setState({
+        settings: {
+          ...useAppStore.getState().settings,
+          Exp_5: true,
+          Exp_1: false,
+        },
+      });
+
+      // Resolve should re-enable Exp_1 to satisfy the requirement
+      const result = useAppStore.getState().resolveConflicts();
+
+      expect(result.settings.Exp_1).toBe(true);
+      expect(result.settings.Exp_5).toBe(true);
+      expect(result.remainingConflicts).toBe(0);
+    });
+
+    it("should handle BH_3 requiring BH_1", () => {
+      // Enable BH_3 (requires BH_1) with BH_1 disabled
+      useAppStore.setState({
+        settings: {
+          ...useAppStore.getState().settings,
+          BH_3: true,
+          BH_1: false,
+        },
+      });
+
+      const result = useAppStore.getState().resolveConflicts();
+
+      // BH_1 should be enabled to satisfy the requirement
+      expect(result.settings.BH_1).toBe(true);
+      expect(result.settings.BH_3).toBe(true);
+      expect(result.remainingConflicts).toBe(0);
+    });
+
+    it("should handle cascading requires (A requires B, B requires C)", () => {
+      // Exp_5 requires Exp_1, but also check that resolving one doesn't break others
+      useAppStore.setState({
+        settings: {
+          ...useAppStore.getState().settings,
+          Exp_5: true,
+          Exp_1: false,
+          BH_3: true,
+          BH_1: false,
+        },
+      });
+
+      const result = useAppStore.getState().resolveConflicts();
+
+      // Both dependencies should be enabled
+      expect(result.settings.Exp_1).toBe(true);
+      expect(result.settings.BH_1).toBe(true);
+      expect(result.settings.Exp_5).toBe(true);
+      expect(result.settings.BH_3).toBe(true);
+      expect(result.remainingConflicts).toBe(0);
+    });
+
     it("should handle cascading conflicts", () => {
       // Create a scenario where resolving one conflict creates another
       // Enable settings that create a chain of conflicts
