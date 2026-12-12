@@ -319,4 +319,9 @@ Stage Summary:
 - IMPLEMENTATION-PLAN.md reflects actual architecture (single store, conflict resolution, test coverage)
 - Toast messages are now fully i18n-aware (en/ar/zh)
 - All hardcoded toast titles replaced with i18n keys
+- Added i18n keys: profileNamePlaceholder, conflictsResolved, configExported, applyFailed
+- All hardcoded placeholders and toast titles in AppHeader/ProfilesTab/ScenarioPicker/PreviewTab replaced
+- Remaining hardcoded strings: only input descriptions (not UI text)
+
+---
 
