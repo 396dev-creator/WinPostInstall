@@ -136,7 +136,7 @@ export function ProfilesTab() {
                   className="bg-[var(--wpi-card)] border-[var(--wpi-border)] text-[var(--wpi-text)] placeholder:text-[var(--wpi-muted)]"
                 />
                 <Input
-                  placeholder="Description (optional)"
+                  placeholder={t.descriptionPlaceholder}
                   value={newProfileDesc}
                   onChange={(e) => setNewProfileDesc(e.target.value)}
                   className="bg-[var(--wpi-card)] border-[var(--wpi-border)] text-[var(--wpi-text)] placeholder:text-[var(--wpi-muted)]"

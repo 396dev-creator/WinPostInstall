@@ -64,6 +64,8 @@ export interface TranslationStrings {
   applyFailed: string;
   // Placeholders
   profileNamePlaceholder: string;
+  searchPlaceholder: string;
+  descriptionPlaceholder: string;
 }
 
 const translations: Record<Locale, TranslationStrings> = {
@@ -116,6 +118,8 @@ const translations: Record<Locale, TranslationStrings> = {
     configExported: "Config Exported!",
     applyFailed: "Apply Failed",
     profileNamePlaceholder: "Profile name",
+    searchPlaceholder: "Search settings...",
+    descriptionPlaceholder: "Description (optional)",
   },
   ar: {
     appTitle: "وين بوست إنستول",
@@ -166,6 +170,8 @@ const translations: Record<Locale, TranslationStrings> = {
     configExported: "تم تصدير الإعدادات!",
     applyFailed: "فشل التطبيق",
     profileNamePlaceholder: "اسم الملف الشخصي",
+    searchPlaceholder: "ابحث في الإعدادات...",
+    descriptionPlaceholder: "وصف (اختياري)",
   },
   zh: {
     appTitle: "WinPostInstall",
@@ -216,6 +222,8 @@ const translations: Record<Locale, TranslationStrings> = {
     configExported: "已导出配置!",
     applyFailed: "应用失败",
     profileNamePlaceholder: "配置方案名称",
+    searchPlaceholder: "搜索设置...",
+    descriptionPlaceholder: "描述（可选）",
   },
 };
 

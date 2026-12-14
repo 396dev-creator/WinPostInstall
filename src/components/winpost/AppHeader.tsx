@@ -161,7 +161,7 @@ export function AppHeader({ onApply, onUndo, onPreview, onResolveAndApply }: App
           <div className="relative flex-1 min-w-[160px] max-w-sm">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--wpi-muted)]" />
             <Input
-              placeholder="Search settings..."
+              placeholder={t.searchPlaceholder}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9 h-8 bg-[var(--wpi-deep)] border-[var(--wpi-border)] text-[var(--wpi-text)] text-sm placeholder:text-[var(--wpi-muted)] focus-visible:ring-[var(--wpi-accent)]/30 focus-visible:border-[var(--wpi-accent)]/40"
@@ -469,7 +469,7 @@ export function AppHeader({ onApply, onUndo, onPreview, onResolveAndApply }: App
                   className="bg-[var(--wpi-card)] border-[var(--wpi-border)] text-[var(--wpi-text)] placeholder:text-[var(--wpi-muted)]"
                 />
                 <Input
-                  placeholder="Description (optional)"
+                  placeholder={t.descriptionPlaceholder}
                   value={profileDesc}
                   onChange={(e) => setProfileDesc(e.target.value)}
                   className="bg-[var(--wpi-card)] border-[var(--wpi-border)] text-[var(--wpi-text)] placeholder:text-[var(--wpi-muted)]"
