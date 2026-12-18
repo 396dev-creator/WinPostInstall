@@ -318,6 +318,8 @@ Stage Summary:
 - Profile import/export complete: JSON file upload added to import dialog (was text-paste only)
 - Profile action labels i18n'd (load/loaded/export/compare/update/delete/builtin/active/import file/paste)
 - Toast descriptions fully i18n'd (14 keys)
+- Conflict dialog enhanced: shows resolution preview (which setting will be disabled), expanded from 5 to 8 conflicts shown
+- Dev server stability: fixed by killing stale processes and removing .next/dev/lock
 - 64/64 tests, 0 tsc errors, build clean, tree clean, up to date
 
 ---
