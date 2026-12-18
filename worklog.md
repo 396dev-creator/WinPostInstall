@@ -315,11 +315,10 @@ Work Log:
 - Verified: 0 tsc errors, 64/64 tests pass, build clean
 
 Stage Summary:
-- Edge case coverage complete for requires dependencies (manual disable, cascading)
-- IMPLEMENTATION-PLAN.md reflects actual architecture (single store, conflict resolution, test coverage)
-- Toast messages fully i18n-aware (en/ar/zh) — titles AND descriptions (14 total keys)
-- All hardcoded toast titles and descriptions replaced with i18n keys
-- Remaining hardcoded strings: only input descriptions (not UI text)
+- Profile import/export complete: JSON file upload added to import dialog (was text-paste only)
+- Profile action labels i18n'd (load/loaded/export/compare/update/delete/builtin/active/import file/paste)
+- Toast descriptions fully i18n'd (14 keys)
+- 64/64 tests, 0 tsc errors, build clean, tree clean, up to date
 
 ---
 
