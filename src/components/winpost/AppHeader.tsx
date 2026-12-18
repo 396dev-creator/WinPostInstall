@@ -593,25 +593,37 @@ export function AppHeader({ onApply, onUndo, onPreview, onResolveAndApply }: App
           </DialogHeader>
 
           <div className="space-y-3 py-2">
-            {/* Conflict summary list */}
-            <div className="max-h-[180px] overflow-auto space-y-2">
-              {allConflicts.slice(0, 5).map((c, i) => (
+            {/* Conflict summary list with resolution preview */}
+            <div className="max-h-[220px] overflow-auto space-y-2">
+              {allConflicts.slice(0, 8).map((c, i) => (
                 <div
                   key={i}
                   className="flex items-start gap-2 rounded-lg bg-[var(--wpi-risky-5)] border border-[var(--wpi-risky-15)] p-2.5"
                 >
                   <Badge variant="outline" className="h-4 shrink-0 text-[9px] bg-[var(--wpi-risky-10)] border-[var(--wpi-risky-20)] text-[var(--wpi-risky)] mt-0.5">
-                    {c.type === "conflict" ? "Conflict" : "Dep"}
+                    {c.type === "conflict" ? "Conflict" : "Missing Dep"}
                   </Badge>
-                  <span className="text-[11px] text-[var(--wpi-risky)]/80 leading-relaxed">{c.message}</span>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[11px] text-[var(--wpi-risky)]/80 leading-relaxed">{c.message}</p>
+                    <div className="mt-1 flex items-center gap-1.5 flex-wrap">
+                      <span className="text-[10px] text-[var(--wpi-muted)]">
+                        Will disable: <span className="font-medium text-[var(--wpi-text-secondary)]">
+                          {c.type === "unmet_require" ? c.targetName : getSafetyForId(c.settingId) === "Risky" || (getSafetyForId(c.settingId) === "Moderate" && getSafetyForId(c.targetId) === "Safe") ? c.settingName : c.targetName}
+                        </span>
+                      </span>
+                    </div>
+                  </div>
                 </div>
               ))}
-              {allConflicts.length > 5 && (
+              {allConflicts.length > 8 && (
                 <p className="text-[10px] text-[var(--wpi-muted)] text-center">
-                  +{allConflicts.length - 5} more conflict{allConflicts.length - 5 !== 1 ? "s" : ""}…
+                  +{allConflicts.length - 8} more conflict{allConflicts.length - 8 !== 1 ? "s" : ""}…
                 </p>
               )}
             </div>
+            <p className="text-[10px] text-[var(--wpi-muted)]">
+              Auto-resolve keeps the higher-safety setting and disables the lower one. You can adjust manually in Preview.
+            </p>
           </div>
 
           <DialogFooter className="flex-col gap-2 sm:flex-row">
