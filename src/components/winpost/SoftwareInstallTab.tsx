@@ -9,9 +9,11 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { softwareApps, softwareCategories } from "@/data/settings";
 import { useAppStore } from "@/store/useAppStore";
+import { useI18n } from "@/lib/i18n";
 
 export function SoftwareInstallTab() {
   const { selectedSoftware, toggleSoftware } = useAppStore();
+  const { t } = useI18n();
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
 
@@ -51,7 +53,7 @@ export function SoftwareInstallTab() {
         <div className="relative flex-1 min-w-[180px] max-w-sm">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--wpi-muted)]" />
           <Input
-            placeholder="Search software..."
+            placeholder={t.searchSoftwarePlaceholder}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-9 h-8 bg-[var(--wpi-deep)] border-[var(--wpi-border)] text-[var(--wpi-text)] placeholder:text-[var(--wpi-muted)] focus-visible:ring-[var(--wpi-accent)]/30 focus-visible:border-[var(--wpi-accent)]/40 text-sm"
