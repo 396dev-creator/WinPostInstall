@@ -96,7 +96,7 @@ export function AppHeader({ onApply, onUndo, onPreview, onResolveAndApply }: App
     if (enabledCount === 0 && selectedSoftware.length === 0) {
       toast({
         title: t.nothingToApply,
-        description: "Select some settings or software first, then click Apply.",
+        description: t.nothingSelectedHint,
         variant: "destructive",
       });
       return;
@@ -112,7 +112,7 @@ export function AppHeader({ onApply, onUndo, onPreview, onResolveAndApply }: App
       if (success === false) {
         toast({
           title: t.nothingToApply,
-          description: "No settings or software were selected.",
+          description: t.nothingSelected,
           variant: "destructive",
         });
         return;
@@ -129,7 +129,7 @@ export function AppHeader({ onApply, onUndo, onPreview, onResolveAndApply }: App
       console.error("Apply failed:", err);
       toast({
         title: t.applyFailed,
-        description: "Could not apply config. Check the browser console for details.",
+        description: t.applyFailedHint,
         variant: "destructive",
       });
     }
@@ -671,7 +671,7 @@ export function AppHeader({ onApply, onUndo, onPreview, onResolveAndApply }: App
                     if (!isTauri) {
                       toast({
                         title: t.configExported,
-                        description: "Conflicts resolved and config exported. Check Downloads for the .json file.",
+                        description: t.conflictsExportedHint,
                       });
                     }
                   } catch (err) {

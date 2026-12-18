@@ -62,10 +62,15 @@ export interface TranslationStrings {
   conflictsResolved: string;
   configExported: string;
   applyFailed: string;
+  nothingSelectedHint: string;
+  nothingSelected: string;
+  applyFailedHint: string;
+  conflictsExportedHint: string;
   // Placeholders
   profileNamePlaceholder: string;
   searchPlaceholder: string;
   descriptionPlaceholder: string;
+  searchSoftwarePlaceholder: string;
 }
 
 const translations: Record<Locale, TranslationStrings> = {
@@ -117,9 +122,14 @@ const translations: Record<Locale, TranslationStrings> = {
     conflictsResolved: "Conflicts Resolved",
     configExported: "Config Exported!",
     applyFailed: "Apply Failed",
+    nothingSelectedHint: "Select some settings or software first, then click Apply.",
+    nothingSelected: "No settings or software were selected.",
+    applyFailedHint: "Could not apply config. Check the browser console for details.",
+    conflictsExportedHint: "Conflicts resolved and config exported. Check Downloads for the .json file.",
     profileNamePlaceholder: "Profile name",
     searchPlaceholder: "Search settings...",
     descriptionPlaceholder: "Description (optional)",
+    searchSoftwarePlaceholder: "Search software...",
   },
   ar: {
     appTitle: "وين بوست إنستول",
@@ -169,9 +179,14 @@ const translations: Record<Locale, TranslationStrings> = {
     conflictsResolved: "تم حل التعارضات",
     configExported: "تم تصدير الإعدادات!",
     applyFailed: "فشل التطبيق",
+    nothingSelectedHint: "حدد بعض الإعدادات أو البرامج أولاً ثم انقر على تطبيق.",
+    nothingSelected: "لم يتم تحديد أي إعدادات أو برامج.",
+    applyFailedHint: "تعذّر تطبيق الإعدادات. تحقق من وحدة التحكم في المتصفح للتفاصيل.",
+    conflictsExportedHint: "تم حل التعارضات وتصدير الإعدادات. تحقق من مجلد Downloads للملف .json.",
     profileNamePlaceholder: "اسم الملف الشخصي",
     searchPlaceholder: "ابحث في الإعدادات...",
     descriptionPlaceholder: "وصف (اختياري)",
+    searchSoftwarePlaceholder: "ابحث عن البرمجيات...",
   },
   zh: {
     appTitle: "WinPostInstall",
@@ -221,9 +236,14 @@ const translations: Record<Locale, TranslationStrings> = {
     conflictsResolved: "已解决冲突",
     configExported: "已导出配置!",
     applyFailed: "应用失败",
+    nothingSelectedHint: "请先选择一些设置或软件，然后点击应用。",
+    nothingSelected: "未选择任何设置或软件。",
+    applyFailedHint: "无法应用配置。请检查浏览器控制台了解详情。",
+    conflictsExportedHint: "冲突已解决，配置已导出。请查看下载文件夹中的 .json 文件。",
     profileNamePlaceholder: "配置方案名称",
     searchPlaceholder: "搜索设置...",
     descriptionPlaceholder: "描述（可选）",
+    searchSoftwarePlaceholder: "搜索软件...",
   },
 };
 
