@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Save, Download, Upload, Trash2, User, Check,
@@ -58,9 +58,24 @@ export function ProfilesTab() {
   const [compareDialogOpen, setCompareDialogOpen] = useState(false);
   const [compareA, setCompareA] = useState<string | null>(null);
   const [compareB, setCompareB] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { t } = useI18n();
   const enabledCount = Object.values(settings).filter(Boolean).length;
+
+  const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const text = ev.target?.result as string;
+      setImportText(text);
+      setImportError(false);
+    };
+    reader.readAsText(file);
+    // Reset so the same file can be re-selected
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
 
   const handleSave = () => {
     if (!newProfileName.trim()) return;
@@ -168,10 +183,27 @@ export function ProfilesTab() {
               <DialogHeader>
                 <DialogTitle className="text-[var(--wpi-text)]">Import Profile</DialogTitle>
                 <DialogDescription className="text-[var(--wpi-muted)]">
-                  Paste a profile JSON to import
+                  Paste a profile JSON or upload a file
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-3 py-2">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".json,application/json"
+                  onChange={handleImportFile}
+                  className="hidden"
+                  id="profile-import-file"
+                />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="w-full h-8 gap-1.5 bg-[var(--wpi-card)] border-[var(--wpi-border)] text-[var(--wpi-muted)] hover:bg-[var(--wpi-deep)] hover:text-[var(--wpi-text)] text-xs"
+                >
+                  <Upload className="h-3.5 w-3.5" />
+                  Upload JSON file
+                </Button>
                 <textarea
                   placeholder='{"name": "My Profile", "settings": {...}}'
                   value={importText}
