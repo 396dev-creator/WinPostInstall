@@ -302,7 +302,7 @@ export function ProfilesTab() {
                     }`}
                   >
                     <Check className="h-3 w-3" />
-                    {isActive ? "Loaded" : "Load"}
+                    {isActive ? t.loadedProfile : t.loadProfile}
                   </Button>
                   <Button
                     size="sm"

@@ -66,6 +66,17 @@ export interface TranslationStrings {
   nothingSelected: string;
   applyFailedHint: string;
   conflictsExportedHint: string;
+  // Profile actions
+  loadProfile: string;
+  loadedProfile: string;
+  exportProfile: string;
+  compareProfile: string;
+  updateProfile: string;
+  deleteProfile: string;
+  builtinProfile: string;
+  activeProfile: string;
+  importFile: string;
+  importPaste: string;
   // Placeholders
   profileNamePlaceholder: string;
   searchPlaceholder: string;
@@ -126,6 +137,16 @@ const translations: Record<Locale, TranslationStrings> = {
     nothingSelected: "No settings or software were selected.",
     applyFailedHint: "Could not apply config. Check the browser console for details.",
     conflictsExportedHint: "Conflicts resolved and config exported. Check Downloads for the .json file.",
+    loadProfile: "Load",
+    loadedProfile: "Loaded",
+    exportProfile: "Export",
+    compareProfile: "Compare",
+    updateProfile: "Update",
+    deleteProfile: "Delete",
+    builtinProfile: "Built-in",
+    activeProfile: "Active",
+    importFile: "Upload JSON file",
+    importPaste: "Paste JSON",
     profileNamePlaceholder: "Profile name",
     searchPlaceholder: "Search settings...",
     descriptionPlaceholder: "Description (optional)",
@@ -183,6 +204,16 @@ const translations: Record<Locale, TranslationStrings> = {
     nothingSelected: "لم يتم تحديد أي إعدادات أو برامج.",
     applyFailedHint: "تعذّر تطبيق الإعدادات. تحقق من وحدة التحكم في المتصفح للتفاصيل.",
     conflictsExportedHint: "تم حل التعارضات وتصدير الإعدادات. تحقق من مجلد Downloads للملف .json.",
+    loadProfile: "تحميل",
+    loadedProfile: "تم التحميل",
+    exportProfile: "تصدير",
+    compareProfile: "مقارنة",
+    updateProfile: "تحديث",
+    deleteProfile: "حذف",
+    builtinProfile: "مدمج",
+    activeProfile: "نشط",
+    importFile: "رفع ملف JSON",
+    importPaste: "لصق JSON",
     profileNamePlaceholder: "اسم الملف الشخصي",
     searchPlaceholder: "ابحث في الإعدادات...",
     descriptionPlaceholder: "وصف (اختياري)",
@@ -240,6 +271,16 @@ const translations: Record<Locale, TranslationStrings> = {
     nothingSelected: "未选择任何设置或软件。",
     applyFailedHint: "无法应用配置。请检查浏览器控制台了解详情。",
     conflictsExportedHint: "冲突已解决，配置已导出。请查看下载文件夹中的 .json 文件。",
+    loadProfile: "加载",
+    loadedProfile: "已加载",
+    exportProfile: "导出",
+    compareProfile: "比较",
+    updateProfile: "更新",
+    deleteProfile: "删除",
+    builtinProfile: "内置",
+    activeProfile: "活动",
+    importFile: "上传 JSON 文件",
+    importPaste: "粘贴 JSON",
     profileNamePlaceholder: "配置方案名称",
     searchPlaceholder: "搜索设置...",
     descriptionPlaceholder: "描述（可选）",
