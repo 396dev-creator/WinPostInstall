@@ -317,10 +317,8 @@ Work Log:
 Stage Summary:
 - Edge case coverage complete for requires dependencies (manual disable, cascading)
 - IMPLEMENTATION-PLAN.md reflects actual architecture (single store, conflict resolution, test coverage)
-- Toast messages are now fully i18n-aware (en/ar/zh)
-- All hardcoded toast titles replaced with i18n keys
-- Added i18n keys: profileNamePlaceholder, conflictsResolved, configExported, applyFailed
-- All hardcoded placeholders and toast titles in AppHeader/ProfilesTab/ScenarioPicker/PreviewTab replaced
+- Toast messages fully i18n-aware (en/ar/zh) — titles AND descriptions (14 total keys)
+- All hardcoded toast titles and descriptions replaced with i18n keys
 - Remaining hardcoded strings: only input descriptions (not UI text)
 
 ---
