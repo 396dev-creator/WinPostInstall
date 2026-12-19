@@ -113,7 +113,16 @@ export function DashboardTab({ onSectionClick }: DashboardTabProps) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.04, duration: 0.35, ease: [0.25, 0.1, 0.25, 1] }}
               onClick={() => onSectionClick(section.id)}
-              className="group relative cursor-pointer rounded-xl border border-[var(--wpi-border)] bg-[var(--wpi-card)] transition-all duration-200 hover:border-[var(--wpi-accent)]/25 hover:shadow-[var(--wpi-accent-glow-lg)]"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onSectionClick(section.id);
+                }
+              }}
+              role="button"
+              tabIndex={0}
+              aria-label={`Open ${section.name} section`}
+              className="group relative cursor-pointer rounded-xl border border-[var(--wpi-border)] bg-[var(--wpi-card)] transition-all duration-200 hover:border-[var(--wpi-accent)]/25 hover:shadow-[var(--wpi-accent-glow-lg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--wpi-accent)]/50"
             >
               <div className="p-4 pb-3">
                 <div className="flex items-start gap-3">

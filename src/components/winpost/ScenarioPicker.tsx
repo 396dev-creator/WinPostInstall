@@ -156,6 +156,15 @@ export function ScenarioPicker() {
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: index * 0.1, duration: 0.3 }}
                             onClick={() => handleSelectScenario(scenario)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                handleSelectScenario(scenario);
+                              }
+                            }}
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`Select scenario: ${scenario.name}`}
                             className={`group relative cursor-pointer rounded-xl border p-5 transition-all duration-200 ${
                               isActive
                                 ? `border-[${scenario.color}]/40 bg-[${scenario.color}]/5 shadow-[0_0_30px_${scenario.color}10]`
