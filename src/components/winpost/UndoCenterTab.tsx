@@ -2,7 +2,7 @@
 
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Undo2, Trash2, Clock, Shield, ShieldAlert, ShieldX, ClipboardCheck } from "lucide-react";
+import { Undo2, Trash2, Clock, Shield, ShieldAlert, ShieldX, ClipboardCheck, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
@@ -10,10 +10,21 @@ import { sections } from "@/data/settings";
 import { useAppStore } from "@/store/useAppStore";
 
 export function UndoCenterTab() {
-  const { settings, undoLog, undoChange, undoAll, undoBySafety, getGlobalEnabledSafetyCounts, applyHistory } = useAppStore();
+  const { settings, undoLog, undoChange, undoAll, undoBySafety, getGlobalEnabledSafetyCounts, applyHistory, exportFullConfig } = useAppStore();
 
   const enabledSafetyCounts = getGlobalEnabledSafetyCounts();
   const totalEnabled = enabledSafetyCounts.Safe + enabledSafetyCounts.Moderate + enabledSafetyCounts.Risky;
+
+  const handleExportFull = () => {
+    const json = exportFullConfig();
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `WinPostInstall-FullConfig_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const formatTime = (date: string) => {
     const d = new Date(date);
@@ -59,6 +70,15 @@ export function UndoCenterTab() {
           <Badge className="bg-[var(--wpi-moderate-10)] text-[var(--wpi-moderate)] border-[var(--wpi-moderate-20)] text-xs">
             {totalEnabled} enabled
           </Badge>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={handleExportFull}
+            className="h-8 gap-1.5 bg-[var(--wpi-deep)] border-[var(--wpi-border)] text-[var(--wpi-muted)] hover:bg-[var(--wpi-card)] hover:text-[var(--wpi-text)] text-xs"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Export All
+          </Button>
           {totalEnabled > 0 && (
             <Button
               size="sm"

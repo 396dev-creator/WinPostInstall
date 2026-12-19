@@ -91,6 +91,7 @@ interface AppState {
   deleteProfile: (profileId: string) => void;
   exportProfile: (profileId: string) => string;
   importProfile: (json: string) => boolean;
+  exportFullConfig: () => string;
   applyChanges: (createRestorePoint?: boolean) => Promise<boolean>;
   updateProfile: (profileId: string) => void;
   applyScenario: (scenarioId: string) => void;
@@ -545,6 +546,17 @@ export const useAppStore = create<AppState>((set, get) => ({
     } catch {
       return false;
     }
+  },
+
+  exportFullConfig: () => {
+    const state = get();
+    const fullState = {
+      settings: state.settings,
+      selectedSoftware: state.selectedSoftware,
+      exportedAt: new Date().toISOString(),
+      version: "4.2.0",
+    };
+    return JSON.stringify(fullState, null, 2);
   },
 
   setApplyResultDialogOpen: (open: boolean) => set({ applyResultDialogOpen: open }),
