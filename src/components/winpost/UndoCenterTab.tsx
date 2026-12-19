@@ -2,7 +2,7 @@
 
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Undo2, Trash2, Clock, Shield, ShieldAlert, ShieldX } from "lucide-react";
+import { Undo2, Trash2, Clock, Shield, ShieldAlert, ShieldX, ClipboardCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
@@ -10,7 +10,7 @@ import { sections } from "@/data/settings";
 import { useAppStore } from "@/store/useAppStore";
 
 export function UndoCenterTab() {
-  const { settings, undoLog, undoChange, undoAll, undoBySafety, getGlobalEnabledSafetyCounts } = useAppStore();
+  const { settings, undoLog, undoChange, undoAll, undoBySafety, getGlobalEnabledSafetyCounts, applyHistory } = useAppStore();
 
   const enabledSafetyCounts = getGlobalEnabledSafetyCounts();
   const totalEnabled = enabledSafetyCounts.Safe + enabledSafetyCounts.Moderate + enabledSafetyCounts.Risky;
@@ -23,6 +23,11 @@ export function UndoCenterTab() {
   const formatDate = (date: string) => {
     const d = new Date(date);
     return d.toLocaleDateString([], { month: "short", day: "numeric" });
+  };
+
+  const formatDateTime = (date: string) => {
+    const d = new Date(date);
+    return d.toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
   };
 
   // Find safety level of a setting by ID
@@ -213,6 +218,59 @@ export function UndoCenterTab() {
           </div>
         </ScrollArea>
       )}
+
+      {/* Apply history — tracked Apply actions */}
+      <div className="rounded-xl border border-[var(--wpi-border)] bg-[var(--wpi-deep)] p-4">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-sm font-semibold text-[var(--wpi-text)]">Apply History</h3>
+          {applyHistory.length > 0 && (
+            <Badge variant="outline" className="h-5 px-1.5 text-[9px] bg-[var(--wpi-deep)] border-[var(--wpi-border)] text-[var(--wpi-muted)]">
+              {applyHistory.length} apply{applyHistory.length !== 1 ? "s" : ""}
+            </Badge>
+          )}
+        </div>
+        {applyHistory.length === 0 ? (
+          <p className="text-xs text-[var(--wpi-muted)]/60">
+            No Apply actions yet. Click Apply in the header to log your first apply.
+          </p>
+        ) : (
+          <ScrollArea className="max-h-[220px]">
+            <div className="space-y-1.5">
+              {applyHistory.map((entry) => (
+                <div
+                  key={entry.id}
+                  className="flex items-center gap-3 p-2.5 rounded-lg bg-[var(--wpi-card)] border border-[var(--wpi-border)]"
+                >
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--wpi-accent)]/10 border border-[var(--wpi-accent)]/20">
+                    <ClipboardCheck className="h-3.5 w-3.5 text-[var(--wpi-accent)]" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-medium text-[var(--wpi-text)]">
+                        Applied {entry.enabledSettings} settings{entry.enabledSoftware > 0 ? ` + ${entry.enabledSoftware} apps` : ""}
+                      </span>
+                      <Badge variant="outline" className="h-4 px-1 text-[9px] bg-[var(--wpi-deep)] border-[var(--wpi-border)] text-[var(--wpi-muted)]">
+                        {entry.mode === "tauri" ? "Desktop" : "Browser"}
+                      </Badge>
+                      {entry.createRestorePoint && (
+                        <Badge variant="outline" className="h-4 px-1 text-[9px] bg-[var(--wpi-moderate-5)] border-[var(--wpi-moderate-20)] text-[var(--wpi-moderate)]">
+                          Restore Point
+                        </Badge>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2 mt-0.5">
+                      <span className="text-[11px] text-[var(--wpi-muted)]/50">
+                        <Clock className="h-3 w-3 inline mr-0.5" />
+                        {formatDateTime(entry.timestamp)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </ScrollArea>
+        )}
+      </div>
     </div>
   );
 }

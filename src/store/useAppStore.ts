@@ -10,6 +10,16 @@ interface UndoEntry {
   action: "enabled" | "disabled";
 }
 
+interface ApplyHistoryEntry {
+  id: string;
+  timestamp: string;
+  enabledSettings: number;
+  enabledSoftware: number;
+  createRestorePoint: boolean;
+  configFilename: string;
+  mode: "tauri" | "browser";
+}
+
 interface SafetyCounts {
   Safe: number;
   Moderate: number;
@@ -40,6 +50,8 @@ interface AppState {
   searchQuery: string;
   // Undo log
   undoLog: UndoEntry[];
+  // Apply history (tracked Apply actions with snapshots)
+  applyHistory: ApplyHistoryEntry[];
   // Section detail panel
   activeSectionId: string | null;
   // Scenario picker visibility
@@ -103,6 +115,7 @@ const SETTINGS_KEY = "winpostinstall-settings";
 const SOFTWARE_KEY = "winpostinstall-software";
 const UNDO_KEY = "winpostinstall-undo";
 const ACTIVE_PROFILE_KEY = "winpostinstall-active-profile";
+const APPLY_HISTORY_KEY = "winpostinstall-apply-history";
 
 function loadFromStorage<T>(key: string, fallback: T): T {
   try {
@@ -233,6 +246,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   activeScenarioId: null,
   searchQuery: "",
   undoLog: [] as UndoEntry[],
+  applyHistory: [] as ApplyHistoryEntry[],
   activeSectionId: null,
   scenarioPickerOpen: false,
   isApplying: false,
@@ -247,6 +261,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     const savedSettings = loadFromStorage(SETTINGS_KEY, getDefaultSettings());
     const savedSoftware = loadFromStorage<string[]>(SOFTWARE_KEY, []);
     const savedUndo = loadFromStorage<UndoEntry[]>(UNDO_KEY, []);
+    const savedApplyHistory = loadFromStorage<ApplyHistoryEntry[]>(APPLY_HISTORY_KEY, []);
     const customProfiles = loadFromStorage<Profile[]>(STORAGE_KEY, []);
     const savedActiveProfileId = loadFromStorage<string | null>(ACTIVE_PROFILE_KEY, null);
 
@@ -255,6 +270,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       settings: savedSettings,
       selectedSoftware: savedSoftware,
       undoLog: savedUndo,
+      applyHistory: savedApplyHistory,
       profiles: [...builtinProfiles, ...customProfiles],
       activeProfileId: savedActiveProfileId,
     });
@@ -575,6 +591,21 @@ export const useAppStore = create<AppState>((set, get) => ({
         console.error("Download failed:", err);
       }
     };
+
+    // Log apply history entry
+    const mode = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window ? "tauri" as const : "browser" as const;
+    const historyEntry: ApplyHistoryEntry = {
+      id: `apply_${Date.now()}`,
+      timestamp: now.toISOString(),
+      enabledSettings: totalEnabled,
+      enabledSoftware: state.selectedSoftware.length,
+      createRestorePoint,
+      configFilename: filename,
+      mode,
+    };
+    const newHistory = [historyEntry, ...state.applyHistory].slice(0, 50);
+    saveToStorage(APPLY_HISTORY_KEY, newHistory);
+    set({ applyHistory: newHistory });
 
     // ──── Tauri desktop mode: save config AND execute the PowerShell script ────
     if (typeof window !== "undefined" && "__TAURI_INTERNALS__" in window) {
