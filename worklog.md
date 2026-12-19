@@ -315,6 +315,7 @@ Work Log:
 - Verified: 0 tsc errors, 64/64 tests pass, build clean
 
 Stage Summary:
+- Export full config: exportFullConfig() exports all settings + selected software as single JSON backup; Export All button in UndoCenterTab header
 - Apply history implemented: tracks Apply actions with settings/software counts, mode (tauri/browser), restore point flag; displayed in UndoCenterTab
 - Profile import/export complete: JSON file upload added to import dialog (was text-paste only)
 - Profile action labels i18n'd (load/loaded/export/compare/update/delete/builtin/active/import file/paste)
