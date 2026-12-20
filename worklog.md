@@ -315,7 +315,7 @@ Work Log:
 - Verified: 0 tsc errors, 64/64 tests pass, build clean
 
 Stage Summary:
-- 7 new edge case tests: invalid JSON import (false), missing name export (false), zero-state apply (false), conflicts apply (false), nonexistent toggle ID (no crash), nonexistent deleteProfile (no crash, builtins preserved)
+- 9 new edge case tests total: invalid JSON import (false), missing name export (false), zero-state apply (false), conflicts apply (false), nonexistent toggle ID (no crash), nonexistent deleteProfile (no crash, builtins preserved), applyHistory logs on success, applyHistory caps at 50
 - a11y audit: Dashboard section cards and ScenarioPicker scenario cards now have role="button", tabIndex={0}, onKeyDown (Enter/Space), and aria-label. Focus-visible ring added.
 - Export full config: exportFullConfig() exports all settings + selected software as single JSON backup; Export All button in UndoCenterTab header
 - Apply history implemented: tracks Apply actions with settings/software counts, mode (tauri/browser), restore point flag; displayed in UndoCenterTab
@@ -324,7 +324,7 @@ Stage Summary:
 - Toast descriptions fully i18n'd (14 keys)
 - Conflict dialog enhanced: shows resolution preview (which setting will be disabled), expanded from 5 to 8 conflicts shown
 - Dev server stability: fixed by killing stale processes and removing .next/dev/lock
-- 71/71 tests, 0 tsc errors, build clean, tree clean, up to date
+- 73/73 tests, 0 tsc errors, build clean, tree clean, up to date
 
 ---
 
