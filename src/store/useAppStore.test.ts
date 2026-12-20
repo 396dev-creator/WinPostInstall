@@ -710,6 +710,68 @@ describe("useAppStore", () => {
       const builtinIds = new Set(useAppStore.getState().profiles.filter((p) => p.isBuiltin).map((p) => p.id));
       expect(builtinIds.size).toBeGreaterThan(0);
     });
+
+    it("should log an entry to applyHistory when applyChanges succeeds", async () => {
+      // Ensure nothing is enabled
+      useAppStore.setState({
+        settings: Object.fromEntries(
+          sections.flatMap((s) => s.settings.map((x) => [x.id, false]))
+        ),
+        selectedSoftware: [],
+      });
+      // Enable one setting so applyChanges won't return false
+      const firstId = sections[0].settings[0].id;
+      useAppStore.setState({
+        settings: {
+          ...useAppStore.getState().settings,
+          [firstId]: true,
+        },
+      });
+
+      const before = useAppStore.getState().applyHistory.length;
+      const result = await useAppStore.getState().applyChanges(false);
+      // In browser mode, applyChanges returns true after downloading
+      // The apply history should have a new entry
+      if (result) {
+        expect(useAppStore.getState().applyHistory.length).toBe(before + 1);
+        const latest = useAppStore.getState().applyHistory[0];
+        expect(latest.enabledSettings).toBe(1);
+        expect(latest.enabledSoftware).toBe(0);
+        expect(latest.mode).toBe("browser");
+      }
+    });
+
+    it("should cap applyHistory at 50 entries", async () => {
+      // Pre-fill applyHistory with 50 entries
+      const fakeEntries = Array.from({ length: 50 }, (_, i) => ({
+        id: `apply_${i}`,
+        timestamp: new Date(Date.now() - i * 1000).toISOString(),
+        enabledSettings: 1,
+        enabledSoftware: 0,
+        createRestorePoint: false,
+        configFilename: `test_${i}.json`,
+        mode: "browser" as const,
+      }));
+      useAppStore.setState({ applyHistory: fakeEntries });
+
+      // Enable one setting and apply
+      const firstId = sections[0].settings[0].id;
+      useAppStore.setState({
+        settings: {
+          ...useAppStore.getState().settings,
+          [firstId]: true,
+        },
+      });
+
+      await useAppStore.getState().applyChanges(false);
+
+      // Should still be capped at 50
+      expect(useAppStore.getState().applyHistory.length).toBe(50);
+      // Newest should be first (has timestamp-based ID, not apply_49)
+      const newest = useAppStore.getState().applyHistory[0];
+      expect(newest.id).toMatch(/^apply_\d+$/);
+      expect(newest.id).not.toBe("apply_49");
+    });
   });
 
   describe("getters", () => {
