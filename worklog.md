@@ -315,6 +315,7 @@ Work Log:
 - Verified: 0 tsc errors, 64/64 tests pass, build clean
 
 Stage Summary:
+- a11y audit: Dashboard section cards and ScenarioPicker scenario cards now have role="button", tabIndex={0}, onKeyDown (Enter/Space), and aria-label. Focus-visible ring added.
 - Export full config: exportFullConfig() exports all settings + selected software as single JSON backup; Export All button in UndoCenterTab header
 - Apply history implemented: tracks Apply actions with settings/software counts, mode (tauri/browser), restore point flag; displayed in UndoCenterTab
 - Profile import/export complete: JSON file upload added to import dialog (was text-paste only)
