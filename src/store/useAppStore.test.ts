@@ -657,6 +657,61 @@ describe("useAppStore", () => {
     });
   });
 
+  describe("edge cases", () => {
+    it("should return false for importProfile with invalid JSON", () => {
+      const result = useAppStore.getState().importProfile("not json");
+      expect(result).toBe(false);
+    });
+
+    it("should return false for importProfile with missing name", () => {
+      const result = useAppStore.getState().importProfile('{"settings":{}}');
+      expect(result).toBe(false);
+    });
+
+    it("should return empty string for exportProfile with non-existent id", () => {
+      const result = useAppStore.getState().exportProfile("non-existent-id");
+      expect(result).toBe("{}");
+    });
+
+    it("should return false for applyChanges with zero settings and software", async () => {
+      // Ensure nothing is enabled
+      useAppStore.setState({
+        settings: Object.fromEntries(
+          sections.flatMap((s) => s.settings.map((x) => [x.id, false]))
+        ),
+        selectedSoftware: [],
+      });
+      const result = await useAppStore.getState().applyChanges();
+      expect(result).toBe(false);
+    });
+
+    it("should return false for applyChanges when conflicts exist", async () => {
+      // Enable a conflicting pair
+      useAppStore.setState({
+        settings: {
+          ...useAppStore.getState().settings,
+          Priv_7: true,
+          Sec_8: true,
+        },
+      });
+      const result = await useAppStore.getState().applyChanges();
+      expect(result).toBe(false);
+    });
+
+    it("should handle toggleSetting with non-existent id without crashing", () => {
+      // Should not throw
+      expect(() => useAppStore.getState().toggleSetting("non-existent")).not.toThrow();
+    });
+
+    it("should handle deleteProfile for non-existent id", () => {
+      // Should not throw
+      expect(() => useAppStore.getState().deleteProfile("non-existent")).not.toThrow();
+      // Built-in profiles should still be present
+      const builtinIds = new Set(useAppStore.getState().profiles.filter((p) => p.isBuiltin).map((p) => p.id));
+      expect(builtinIds.size).toBeGreaterThan(0);
+    });
+  });
+
   describe("getters", () => {
     it("should return null for getActiveProfileId when no profile", () => {
       expect(useAppStore.getState().getActiveProfileId()).toBeNull();
