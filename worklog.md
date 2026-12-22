@@ -315,10 +315,14 @@ Work Log:
 - Verified: 0 tsc errors, 64/64 tests pass, build clean
 
 Stage Summary:
+- importFullConfig: restores all settings + software from a full-config JSON (undo tab)
+- Profile search: filter profiles by name/description in ProfilesTab
+- configJson in apply history: stores the actual config JSON for re-download/review
+- UndoCenterTab imports fixed (useRef, useState, toast)
 - 9 new edge case tests total: invalid JSON import (false), missing name export (false), zero-state apply (false), conflicts apply (false), nonexistent toggle ID (no crash), nonexistent deleteProfile (no crash, builtins preserved), applyHistory logs on success, applyHistory caps at 50
 - a11y audit: Dashboard section cards and ScenarioPicker scenario cards now have role="button", tabIndex={0}, onKeyDown (Enter/Space), and aria-label. Focus-visible ring added.
 - Export full config: exportFullConfig() exports all settings + selected software as single JSON backup; Export All button in UndoCenterTab header
-- Apply history implemented: tracks Apply actions with settings/software counts, mode (tauri/browser), restore point flag; displayed in UndoCenterTab
+- Apply history implemented: tracks Apply actions with settings/software counts, mode (tauri/browser), restore point flag, and stored configJson; displayed in UndoCenterTab
 - Profile import/export complete: JSON file upload added to import dialog (was text-paste only)
 - Profile action labels i18n'd (load/loaded/export/compare/update/delete/builtin/active/import file/paste)
 - Toast descriptions fully i18n'd (14 keys)
