@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Undo2, Trash2, Clock, Shield, ShieldAlert, ShieldX, ClipboardCheck, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,9 +8,10 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { sections } from "@/data/settings";
 import { useAppStore } from "@/store/useAppStore";
+import { toast } from "@/hooks/use-toast";
 
 export function UndoCenterTab() {
-  const { settings, undoLog, undoChange, undoAll, undoBySafety, getGlobalEnabledSafetyCounts, applyHistory, exportFullConfig } = useAppStore();
+  const { settings, undoLog, undoChange, undoAll, undoBySafety, getGlobalEnabledSafetyCounts, applyHistory, exportFullConfig, importFullConfig } = useAppStore();
 
   const enabledSafetyCounts = getGlobalEnabledSafetyCounts();
   const totalEnabled = enabledSafetyCounts.Safe + enabledSafetyCounts.Moderate + enabledSafetyCounts.Risky;
@@ -24,6 +25,36 @@ export function UndoCenterTab() {
     a.download = `WinPostInstall-FullConfig_${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const [importFullOpen, setImportFullOpen] = useState(false);
+  const [importFullText, setImportFullText] = useState("");
+  const [importFullError, setImportFullError] = useState(false);
+  const fileInputFullRef = useRef<HTMLInputElement>(null);
+
+  const handleImportFullFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      setImportFullText(ev.target?.result as string);
+      setImportFullError(false);
+    };
+    reader.readAsText(file);
+    if (fileInputFullRef.current) fileInputFullRef.current.value = "";
+  };
+
+  const handleImportFull = () => {
+    const success = importFullConfig(importFullText);
+    setImportFullError(!success);
+    if (success) {
+      setImportFullText("");
+      setImportFullOpen(false);
+      toast({
+        title: "Configuration Imported",
+        description: "Your full settings and software selections have been restored.",
+      });
+    }
   };
 
   const formatTime = (date: string) => {

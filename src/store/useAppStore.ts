@@ -18,6 +18,7 @@ interface ApplyHistoryEntry {
   createRestorePoint: boolean;
   configFilename: string;
   mode: "tauri" | "browser";
+  configJson?: string;
 }
 
 interface SafetyCounts {
@@ -92,6 +93,7 @@ interface AppState {
   exportProfile: (profileId: string) => string;
   importProfile: (json: string) => boolean;
   exportFullConfig: () => string;
+  importFullConfig: (json: string) => boolean;
   applyChanges: (createRestorePoint?: boolean) => Promise<boolean>;
   updateProfile: (profileId: string) => void;
   applyScenario: (scenarioId: string) => void;
@@ -559,6 +561,32 @@ export const useAppStore = create<AppState>((set, get) => ({
     return JSON.stringify(fullState, null, 2);
   },
 
+  importFullConfig: (json: string) => {
+    try {
+      const parsed = JSON.parse(json) as { settings?: Record<string, boolean>; selectedSoftware?: string[] };
+      if (!parsed.settings) return false;
+      if (typeof parsed.settings !== "object") return false;
+
+      // Validate settings keys are strings
+      for (const key of Object.keys(parsed.settings)) {
+        if (typeof key !== "string" || !Array.isArray(parsed.settings)) return false;
+      }
+
+      const settings = parsed.settings;
+      const selectedSoftware = Array.isArray(parsed.selectedSoftware)
+        ? parsed.selectedSoftware.filter((s): s is string => typeof s === "string")
+        : [];
+
+      saveToStorage(SETTINGS_KEY, settings);
+      saveToStorage(SOFTWARE_KEY, selectedSoftware);
+
+      set({ settings, selectedSoftware });
+      return true;
+    } catch {
+      return false;
+    }
+  },
+
   setApplyResultDialogOpen: (open: boolean) => set({ applyResultDialogOpen: open }),
 
   setApplyResult: (result: ApplyResult | null) => set({ applyResult: result }),
@@ -614,6 +642,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       createRestorePoint,
       configFilename: filename,
       mode,
+      configJson,
     };
     const newHistory = [historyEntry, ...state.applyHistory].slice(0, 50);
     saveToStorage(APPLY_HISTORY_KEY, newHistory);

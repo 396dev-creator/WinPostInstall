@@ -58,10 +58,20 @@ export function ProfilesTab() {
   const [compareDialogOpen, setCompareDialogOpen] = useState(false);
   const [compareA, setCompareA] = useState<string | null>(null);
   const [compareB, setCompareB] = useState<string | null>(null);
+  const [profileSearch, setProfileSearch] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { t } = useI18n();
   const enabledCount = Object.values(settings).filter(Boolean).length;
+
+  const filteredProfiles = profiles.filter((p) => {
+    if (!profileSearch) return true;
+    const q = profileSearch.toLowerCase();
+    return (
+      p.name.toLowerCase().includes(q) ||
+      p.description.toLowerCase().includes(q)
+    );
+  });
 
   const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
