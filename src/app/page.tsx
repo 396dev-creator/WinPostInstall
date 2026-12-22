@@ -41,6 +41,7 @@ export default function WinPostInstallPage() {
         "winpostinstall-software",
         "winpostinstall-undo",
         "winpostinstall-active-profile",
+        "winpostinstall-apply-history",
       ];
       keysToRemove.forEach((key) => {
         try { localStorage.removeItem(key); } catch { /* ignore */ }
