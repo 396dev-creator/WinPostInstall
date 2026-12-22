@@ -315,6 +315,7 @@ Work Log:
 - Verified: 0 tsc errors, 64/64 tests pass, build clean
 
 Stage Summary:
+- Amnesic cleanup fix: clear applyHistory localStorage key on Tauri unload (was missing from the cleanup list)
 - importFullConfig: restores all settings + software from a full-config JSON (undo tab)
 - Profile search: filter profiles by name/description in ProfilesTab
 - configJson in apply history: stores the actual config JSON for re-download/review
